@@ -444,7 +444,7 @@ section[id] {
 
 .gate-hand-bottom {
   right: -4px;
-  bottom: clamp(4px, 1.8dvh, 16px);
+  bottom: clamp(-12px, -0.8dvh, -6px);
   width: clamp(200px, 57vw, 254px);
   z-index: 5;
   opacity: 0;
