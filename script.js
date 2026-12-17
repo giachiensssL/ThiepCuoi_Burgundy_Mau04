@@ -289,7 +289,7 @@ function initScrollEffects() {
   const timeline = document.getElementById('weddingTimeline');
   const progressBar = document.getElementById('scrollProgress');
   const parallaxEls = document.querySelectorAll('.parallax-silk, .parallax-floral');
-  const dockLinks = Array.from(document.querySelectorAll('.dock-link'));
+  const dockLinks = Array.from(document.querySelectorAll('.dock-link[data-section]'));
   const trackedSections = dockLinks
     .map((link) => document.getElementById(link.dataset.section))
     .filter(Boolean);
@@ -773,11 +773,18 @@ function initFilmstrip() {
 }
 
 /* --------------------------------------------------------------------------
-   10. BÌNH LUẬN CHÚC PHÚC & THẢ TIM BAY (TINH GỌN)
+   10. BÌNH LUẬN CHÚC PHÚC & THẢ TIM BAY (ĐỒNG BỘ CÙNG THANH MENU ĐÁY)
    -------------------------------------------------------------------------- */
 function initLiveBlessings() {
   const STORAGE_KEY = 'wedding_live_blessings_v2';
   const LIKES_KEY = 'wedding_live_likes_v2';
+
+  const dockWrap = document.getElementById('unifiedDockWrap');
+  const streamBox = document.getElementById('dockBlessingStream');
+  const composerBox = document.getElementById('dockBlessingComposer');
+  const toggleBtn = document.getElementById('toggleBlessingDockBtn');
+  const closeBtn = document.getElementById('closeBlessingDockBtn');
+  const navLinks = Array.from(document.querySelectorAll('.dock-link[data-section]'));
 
   const chatFeed = document.getElementById('liveChatFeed');
   const heartsLayer = document.getElementById('liveHeartsLayer');
@@ -788,6 +795,57 @@ function initLiveBlessings() {
   const likeBtn = document.getElementById('liveLikeBtn');
 
   if (!chatFeed) return;
+
+  let isBlessingOpen = false;
+
+  const setBlessingOpen = (open) => {
+    isBlessingOpen = Boolean(open);
+    if (dockWrap) dockWrap.classList.toggle('is-expanded', isBlessingOpen);
+    if (streamBox) streamBox.hidden = !isBlessingOpen;
+    if (composerBox) composerBox.hidden = !isBlessingOpen;
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-active', isBlessingOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isBlessingOpen));
+    }
+    if (isBlessingOpen) {
+      requestAnimationFrame(() => {
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+      });
+    }
+  };
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setBlessingOpen(!isBlessingOpen);
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setBlessingOpen(false);
+    });
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      if (isBlessingOpen) setBlessingOpen(false);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!isBlessingOpen || !dockWrap) return;
+    if (!dockWrap.contains(e.target)) {
+      setBlessingOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isBlessingOpen) {
+      setBlessingOpen(false);
+    }
+  });
 
   const DEFAULT_MESSAGES = [
     { author: 'Lan Phương', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc, sớm đón tin vui nhé!' },
@@ -878,7 +936,8 @@ function initLiveBlessings() {
   };
 
   if (likeBtn) {
-    likeBtn.addEventListener('click', () => {
+    likeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       bumpLikes(1);
       spawnFloatingHearts(2);
     });
@@ -886,10 +945,10 @@ function initLiveBlessings() {
 
   if (!REDUCED_MOTION) {
     setInterval(() => {
-      if (!document.hidden && !document.body.classList.contains('gate-locked')) {
+      if (isBlessingOpen && !document.hidden && !document.body.classList.contains('gate-locked')) {
         spawnFloatingHearts(1);
       }
-    }, 4200);
+    }, 3600);
   }
 
   if (commentForm && commentInput) {

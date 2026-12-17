@@ -478,75 +478,13 @@
           </div>
         </div>
         <p class="album-hint reveal">Chạm vào bất kỳ bức ảnh nào để xem lớn &amp; lướt trọn bộ 10 ảnh</p>
-      </section>
-
-      <!-- =========================================================
-           PHẦN 7: GỬI LỜI CHÚC PHÚC & THẢ TIM (TINH GỌN TRÊN NỀN NHUNG ĐỎ)
-      ========================================================= -->
-      <section class="section-live" id="chuc-phuc">
-        <h2 class="script-title dark-section-script reveal">Gửi lời chúc phúc</h2>
-        <p class="dark-section-copy live-intro reveal">
-          Gửi lời chúc tốt đẹp và thả tim chúc mừng<br />
-          đến Tuấn Nam &amp; Chi Xuân
-        </p>
-
-        <div class="blessing-box reveal" id="liveStage">
-          <!-- Luồng bình luận chúc phúc + tim bay gọn gàng -->
-          <div class="blessing-feed-area">
-            <div class="live-hearts-layer" id="liveHeartsLayer" aria-hidden="true"></div>
-
-            <div class="live-chat-wrap">
-              <div class="live-chat-feed" id="liveChatFeed" role="log" aria-live="polite" aria-label="Danh sách lời chúc phúc"></div>
-            </div>
-          </div>
-
-          <!-- Khung nhập lời chúc & nút thả tim -->
-          <div class="blessing-composer">
-            <div class="live-name-row">
-              <input
-                type="text"
-                id="liveSenderName"
-                class="live-name-input"
-                placeholder="Tên của bạn (VD: Minh Anh)..."
-                maxlength="32"
-                aria-label="Tên người gửi lời chúc"
-              />
-              <span class="live-stat-pill" title="Lượt thả tim chúc phúc">
-                <span class="live-heart-icon">♥</span>
-                <span id="liveLikeCount">1.286</span>
-              </span>
-            </div>
-
-            <form class="live-input-row" id="liveCommentForm">
-              <input
-                type="text"
-                id="liveCommentInput"
-                class="live-comment-input"
-                placeholder="Viết lời chúc phúc..."
-                maxlength="140"
-                autocomplete="off"
-                aria-label="Nội dung lời chúc"
-              />
-              <button type="submit" class="live-send-btn" aria-label="Gửi lời chúc">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                  <path d="M22 2L11 13" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <button type="button" class="live-like-btn" id="liveLikeBtn" aria-label="Thả tim chúc phúc">
-                ♥
-              </button>
-            </form>
-          </div>
-        </div>
-
         <div class="silk-divider silk-divider-3 parallax-silk" data-speed="0.05" aria-hidden="true">
           <img src="assets/silk-drape.png" alt="" class="silk-drape-img" loading="lazy" decoding="async" />
         </div>
       </section>
 
       <!-- =========================================================
-           PHẦN 8: PHIẾU KHÁCH MỜI (RSVP GỌN GÀNG — ĐÃ BỎ THỨC UỐNG)
+           PHẦN 7: PHIẾU KHÁCH MỜI (RSVP GỌN GÀNG)
       ========================================================= -->
       <section class="section-rsvp" id="xac-nhan">
         <h2 class="script-title dark-section-script reveal">Phiếu khách mời</h2>
@@ -628,15 +566,71 @@
   </div>
 
   <!-- =========================================================================
-       THANH ĐIỀU HƯỚNG NHANH TỐI ƯU CHO MOBILE (FLOATING BOTTOM DOCK)
+       CỤM DOCK ĐÁY ĐỒNG BỘ: BÌNH LUẬN CHÚC PHÚC + THẢ TIM + THANH MENU MOBILE
   ========================================================================= -->
-  <nav class="mobile-dock" id="mobileDock" aria-label="Điều hướng nhanh">
-    <a href="#loi-moi" class="dock-link is-active" data-section="loi-moi">Lời mời</a>
-    <a href="#khoanh-khac" class="dock-link" data-section="khoanh-khac">Khoảnh khắc</a>
-    <a href="#dia-diem" class="dock-link" data-section="dia-diem">Địa điểm</a>
-    <a href="#chuc-phuc" class="dock-link" data-section="chuc-phuc">Chúc phúc</a>
-    <a href="#xac-nhan" class="dock-link dock-link-accent" data-section="xac-nhan">RSVP</a>
-  </nav>
+  <div class="unified-dock-wrap" id="unifiedDockWrap">
+    <!-- Lớp tim bay nổi trực tiếp phía trên góc phải thanh menu -->
+    <div class="live-hearts-layer" id="liveHeartsLayer" aria-hidden="true"></div>
+
+    <!-- Luồng bình luận chúc phúc trong suốt trượt mở ngay phía trên thanh menu -->
+    <div class="dock-blessing-stream" id="dockBlessingStream" hidden>
+      <div class="live-chat-wrap">
+        <div class="live-chat-feed" id="liveChatFeed" role="log" aria-live="polite" aria-label="Danh sách lời chúc phúc"></div>
+      </div>
+    </div>
+
+    <!-- Khung kính nhung hợp nhất: Thanh nhập chúc phúc (mở rộng mượt) + Thanh menu đáy -->
+    <div class="unified-dock-shell" id="unifiedDockShell">
+      <div class="dock-blessing-composer" id="dockBlessingComposer" hidden>
+        <div class="live-name-row">
+          <input
+            type="text"
+            id="liveSenderName"
+            class="live-name-input"
+            placeholder="Tên của bạn (VD: Minh Anh)..."
+            maxlength="32"
+            aria-label="Tên người gửi lời chúc"
+          />
+          <span class="live-stat-pill" title="Lượt thả tim chúc phúc">
+            <span class="live-heart-icon">♥</span>
+            <span id="liveLikeCount">1.286</span>
+          </span>
+          <button type="button" class="dock-close-blessing" id="closeBlessingDockBtn" aria-label="Thu gọn khung chúc phúc">&times;</button>
+        </div>
+
+        <form class="live-input-row" id="liveCommentForm">
+          <input
+            type="text"
+            id="liveCommentInput"
+            class="live-comment-input"
+            placeholder="Viết lời chúc phúc..."
+            maxlength="140"
+            autocomplete="off"
+            aria-label="Nội dung lời chúc"
+          />
+          <button type="submit" class="live-send-btn" aria-label="Gửi lời chúc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M22 2L11 13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <nav class="mobile-dock" id="mobileDock" aria-label="Điều hướng nhanh &amp; Chúc phúc">
+        <a href="#loi-moi" class="dock-link is-active" data-section="loi-moi">Lời mời</a>
+        <a href="#khoanh-khac" class="dock-link" data-section="khoanh-khac">Khoảnh khắc</a>
+        <a href="#dia-diem" class="dock-link" data-section="dia-diem">Địa điểm</a>
+        <button type="button" class="dock-link dock-blessing-toggle" id="toggleBlessingDockBtn" aria-expanded="false" aria-controls="dockBlessingComposer">
+          Chúc phúc
+        </button>
+        <a href="#xac-nhan" class="dock-link dock-link-accent" data-section="xac-nhan">RSVP</a>
+        <button type="button" class="dock-heart-btn" id="liveLikeBtn" aria-label="Thả tim chúc phúc" title="Thả tim chúc phúc">
+          ♥
+        </button>
+      </nav>
+    </div>
+  </div>
 
   <!-- =========================================================================
        MODAL BẢN ĐỒ ĐỊA ĐIỂM TỔ CHỨC (MINH HỌA CỔ ĐIỂN)
