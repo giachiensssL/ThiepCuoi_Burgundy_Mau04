@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDuoMorphing();
   initFilmstrip();
   initLiveBlessings();
+  initGiftModal();
   initMapModal();
   initRsvpForm();
 });
@@ -289,7 +290,7 @@ function initScrollEffects() {
   const timeline = document.getElementById('weddingTimeline');
   const progressBar = document.getElementById('scrollProgress');
   const parallaxEls = document.querySelectorAll('.parallax-silk, .parallax-floral');
-  const dockLinks = Array.from(document.querySelectorAll('.dock-link[data-section]'));
+  const dockLinks = Array.from(document.querySelectorAll('.dock-nav-item[data-section]'));
   const trackedSections = dockLinks
     .map((link) => document.getElementById(link.dataset.section))
     .filter(Boolean);
@@ -512,7 +513,7 @@ function initFilmCylinder() {
     el.dataset.index = String(idx);
     el.innerHTML = `
       <div class="film-frame-inner">
-        <img src="${photo.src}" alt="${escapeHtml(photo.caption)}" loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" />
+        <img src="${photo.src}" alt="${escapeHtml(photo.caption)}" loading="eager" decoding="async" />
         <span class="film-frame-code">${String(idx + 1).padStart(2, '0')}A</span>
       </div>
     `;
@@ -526,9 +527,21 @@ function initFilmCylinder() {
   let targetAngle = null;
   let autoOrbit = !REDUCED_MOTION;
   let isDragging = false;
+  let isStageVisible = true;
   let frontIndex = -1;
   let lastTime = performance.now();
   let rafId = null;
+
+  if ('IntersectionObserver' in window) {
+    const stageObs = new IntersectionObserver(
+      (entries) => {
+        isStageVisible = Boolean(entries[0] && entries[0].isIntersecting);
+        if (isStageVisible) lastTime = performance.now();
+      },
+      { rootMargin: '120px 0px 120px 0px' }
+    );
+    stageObs.observe(stage);
+  }
 
   const updateFrontMeta = (idx) => {
     if (idx === frontIndex) return;
@@ -569,13 +582,11 @@ function initFilmCylinder() {
       const scale = 0.64 + norm * 0.4;
       const rotY = sinT * 52;
       const zIndex = 10 + Math.round(norm * 25);
-      const opacity = 0.36 + Math.pow(norm, 1.12) * 0.64;
-      const brightness = 0.56 + norm * 0.48;
+      const opacity = 0.34 + Math.pow(norm, 1.15) * 0.66;
 
       const el = items[i];
       el.style.zIndex = String(zIndex);
       el.style.opacity = opacity.toFixed(3);
-      el.style.filter = `brightness(${brightness.toFixed(2)})`;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
     }
 
@@ -597,7 +608,7 @@ function initFilmCylinder() {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
-    if (!document.hidden) {
+    if (!document.hidden && (isStageVisible || isDragging)) {
       if (!isDragging) {
         if (targetAngle !== null) {
           const diff = targetAngle - angle;
@@ -741,54 +752,57 @@ function initDuoMorphing() {
 }
 
 /* --------------------------------------------------------------------------
-   9. Dải phim đôi chạy ngược chiều (t1..t5 trái, t6..t10 phải)
+   9. Dải phim đôi chạy ngược chiều mượt 60fps trên iOS & Android
+      (dùng 2 cụm .filmstrip-group khớp 50% tuyệt đối, tải sẵn eager chống lỗi trống ảnh WebKit)
    -------------------------------------------------------------------------- */
 function initFilmstrip() {
   const track1 = document.getElementById('filmstripTrack1');
   const track2 = document.getElementById('filmstripTrack2');
-  const wrapper = document.querySelector('.filmstrip-wrapper');
   if (!track1 || !track2) return;
 
-  const populate = (trackEl, indices) => {
-    const doubled = [...indices, ...indices];
-    doubled.forEach((photoIndex) => {
+  const createGroup = (indices) => {
+    const group = document.createElement('div');
+    group.className = 'filmstrip-group';
+    indices.forEach((photoIndex) => {
       const photo = WEDDING_PHOTOS[photoIndex];
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'filmstrip-tile';
       btn.setAttribute('aria-label', `Xem ảnh: ${photo.caption}`);
-      btn.innerHTML = `<img src="${photo.src}" alt="${escapeHtml(photo.caption)}" loading="lazy" decoding="async" />`;
+      btn.innerHTML = `<img src="${photo.src}" alt="${escapeHtml(photo.caption)}" loading="eager" decoding="async" />`;
       btn.addEventListener('click', () => openLightboxAt(photoIndex));
-      trackEl.appendChild(btn);
+      group.appendChild(btn);
     });
+    return group;
+  };
+
+  const populate = (trackEl, indices) => {
+    trackEl.innerHTML = '';
+    trackEl.appendChild(createGroup(indices));
+    trackEl.appendChild(createGroup(indices));
   };
 
   populate(track1, [0, 1, 2, 3, 4]);
   populate(track2, [5, 6, 7, 8, 9]);
-
-  if (wrapper) {
-    wrapper.addEventListener('touchstart', () => wrapper.classList.add('is-paused'), { passive: true });
-    wrapper.addEventListener('touchend', () => setTimeout(() => wrapper.classList.remove('is-paused'), 800), { passive: true });
-  }
 }
 
 /* --------------------------------------------------------------------------
-   10. BÌNH LUẬN CHÚC PHÚC & THẢ TIM BAY (ĐỒNG BỘ CÙNG THANH MENU ĐÁY)
+   10. BÌNH LUẬN CHÚC PHÚC, THẢ TIM HỒNG & THANH PILL ĐÁY THEO MẪU
    -------------------------------------------------------------------------- */
 function initLiveBlessings() {
-  const STORAGE_KEY = 'wedding_live_blessings_v2';
-  const LIKES_KEY = 'wedding_live_likes_v2';
+  const STORAGE_KEY = 'wedding_live_blessings_v3';
 
   const dockWrap = document.getElementById('unifiedDockWrap');
   const streamBox = document.getElementById('dockBlessingStream');
-  const composerBox = document.getElementById('dockBlessingComposer');
-  const toggleBtn = document.getElementById('toggleBlessingDockBtn');
-  const closeBtn = document.getElementById('closeBlessingDockBtn');
-  const navLinks = Array.from(document.querySelectorAll('.dock-link[data-section]'));
+  const nameBar = document.getElementById('dockNameBar');
+  const closeNameBarBtn = document.getElementById('closeNameBarBtn');
+  const navMenu = document.getElementById('dockNavMenu');
+  const navBtn = document.getElementById('dockNavBtn');
+  const toggleStreamBtn = document.getElementById('toggleStreamBtn');
+  const navLinks = Array.from(document.querySelectorAll('.dock-nav-item[data-section]'));
 
   const chatFeed = document.getElementById('liveChatFeed');
   const heartsLayer = document.getElementById('liveHeartsLayer');
-  const likeCountEl = document.getElementById('liveLikeCount');
   const senderInput = document.getElementById('liveSenderName');
   const commentForm = document.getElementById('liveCommentForm');
   const commentInput = document.getElementById('liveCommentInput');
@@ -796,91 +810,103 @@ function initLiveBlessings() {
 
   if (!chatFeed) return;
 
-  let isBlessingOpen = false;
+  let isNavOpen = false;
+  let isStreamVisible = true;
 
-  const setBlessingOpen = (open) => {
-    isBlessingOpen = Boolean(open);
-    if (dockWrap) dockWrap.classList.toggle('is-expanded', isBlessingOpen);
-    if (streamBox) streamBox.hidden = !isBlessingOpen;
-    if (composerBox) composerBox.hidden = !isBlessingOpen;
-    if (toggleBtn) {
-      toggleBtn.classList.toggle('is-active', isBlessingOpen);
-      toggleBtn.setAttribute('aria-expanded', String(isBlessingOpen));
+  const setNavOpen = (open) => {
+    isNavOpen = Boolean(open);
+    if (navMenu) navMenu.hidden = !isNavOpen;
+    if (navBtn) {
+      navBtn.classList.toggle('is-open', isNavOpen);
+      navBtn.setAttribute('aria-expanded', String(isNavOpen));
     }
-    if (isBlessingOpen) {
+  };
+
+  const setStreamVisible = (visible) => {
+    isStreamVisible = Boolean(visible);
+    if (streamBox) streamBox.hidden = !isStreamVisible;
+    if (toggleStreamBtn) {
+      toggleStreamBtn.textContent = isStreamVisible ? 'Ẩn luồng lời chúc' : 'Hiện luồng lời chúc';
+    }
+    if (isStreamVisible) {
       requestAnimationFrame(() => {
         chatFeed.scrollTop = chatFeed.scrollHeight;
       });
     }
   };
 
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', (e) => {
+  if (navBtn) {
+    navBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setBlessingOpen(!isBlessingOpen);
+      if (nameBar) nameBar.hidden = true;
+      setNavOpen(!isNavOpen);
     });
   }
 
-  if (closeBtn) {
-    closeBtn.addEventListener('click', (e) => {
+  if (toggleStreamBtn) {
+    toggleStreamBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setBlessingOpen(false);
+      setStreamVisible(!isStreamVisible);
+      setNavOpen(false);
     });
   }
 
   navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      if (isBlessingOpen) setBlessingOpen(false);
-    });
+    link.addEventListener('click', () => setNavOpen(false));
   });
 
+  if (commentInput && nameBar) {
+    commentInput.addEventListener('focus', () => {
+      setNavOpen(false);
+      nameBar.hidden = false;
+    });
+  }
+
+  if (closeNameBarBtn && nameBar) {
+    closeNameBarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nameBar.hidden = true;
+    });
+  }
+
   document.addEventListener('click', (e) => {
-    if (!isBlessingOpen || !dockWrap) return;
-    if (!dockWrap.contains(e.target)) {
-      setBlessingOpen(false);
-    }
+    if (!dockWrap || dockWrap.contains(e.target)) return;
+    if (isNavOpen) setNavOpen(false);
+    if (nameBar && !nameBar.hidden) nameBar.hidden = true;
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isBlessingOpen) {
-      setBlessingOpen(false);
+    if (e.key === 'Escape') {
+      if (isNavOpen) setNavOpen(false);
+      if (nameBar && !nameBar.hidden) nameBar.hidden = true;
     }
   });
 
-  const DEFAULT_MESSAGES = [
-    { author: 'Lan Phương', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc, sớm đón tin vui nhé!' },
-    { author: 'Gia đình chú Hùng', text: 'Chúc hai con luôn yêu thương, đồng hành và bình an bên nhau trọn đời ❤️' },
-    { author: 'Đức Minh', text: 'Cô dâu chú rể đẹp đôi quá, chúc mừng ngày trọng đại!' },
-    { author: 'Thu Hà', text: 'Nhất định sẽ có mặt đúng giờ 17:30 để chung vui cùng hai bạn!' },
-  ];
-
-  let likeCount = 1286;
-  try {
-    const savedLikes = Number(localStorage.getItem(LIKES_KEY));
-    if (savedLikes && savedLikes > likeCount) likeCount = savedLikes;
-  } catch {}
-
-  const formatNumber = (n) => n.toLocaleString('vi-VN');
-  if (likeCountEl) likeCountEl.textContent = formatNumber(likeCount);
-
-  const getInitials = (name) => {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'K';
-    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  const formatNowStamp = () => {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm} · ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
   };
+
+  const DEFAULT_MESSAGES = [
+    { author: 'Lan Phương', time: '08:15 · 25/4/2027', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc nha!' },
+    { author: 'Anh Minh Quân', time: '10:42 · 28/4/2027', text: 'Chúc mừng 2 vợ chồng, nhất định có mặt đúng 17:30!' },
+    { author: 'Thu Hà', time: '13:48 · 30/4/2027', text: 'Chúc mừng hai vợ chồngg nha ❤️' },
+  ];
 
   const appendMessageEl = (msg) => {
     const div = document.createElement('div');
     div.className = 'live-msg';
     div.innerHTML = `
-      <span class="live-msg-avatar">${escapeHtml(getInitials(msg.author))}</span>
-      <span class="live-msg-body">
-        <span class="live-msg-author">${escapeHtml(msg.author)}</span>${escapeHtml(msg.text)}
-      </span>
+      <div class="live-msg-head">
+        <span class="live-msg-author">${escapeHtml(msg.author)}</span>
+        <span class="live-msg-time">${escapeHtml(msg.time || formatNowStamp())}</span>
+      </div>
+      <div class="live-msg-text">${escapeHtml(msg.text)}</div>
     `;
     chatFeed.appendChild(div);
-    while (chatFeed.children.length > 30) {
+    while (chatFeed.children.length > 25) {
       chatFeed.removeChild(chatFeed.firstChild);
     }
     chatFeed.scrollTop = chatFeed.scrollHeight;
@@ -905,8 +931,7 @@ function initLiveBlessings() {
     } catch {}
   };
 
-  const HEART_COLORS = ['#ff4d6d', '#ff758f', '#ebd0a3', '#f5eee4', '#d63052'];
-  const HEART_SHAPES = ['♥', '❤', '♥', '✦'];
+  const HEART_COLORS = ['#ec4872', '#f26a8d', '#d9385f', '#f497ad', '#e05378'];
 
   const spawnFloatingHearts = (count = 1) => {
     if (!heartsLayer) return;
@@ -914,41 +939,32 @@ function initLiveBlessings() {
       setTimeout(() => {
         const el = document.createElement('span');
         el.className = 'floating-heart';
-        el.textContent = HEART_SHAPES[Math.floor(Math.random() * HEART_SHAPES.length)];
+        el.textContent = '♥';
         el.style.color = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
-        el.style.fontSize = `${16 + Math.floor(Math.random() * 10)}px`;
-        el.style.right = `${8 + Math.floor(Math.random() * 24)}px`;
-        el.style.setProperty('--sway-1', `${(Math.random() - 0.5) * 24}px`);
-        el.style.setProperty('--sway-2', `${(Math.random() - 0.5) * 32}px`);
-        el.style.setProperty('--sway-3', `${(Math.random() - 0.5) * 24}px`);
+        el.style.fontSize = `${13 + Math.floor(Math.random() * 11)}px`;
+        el.style.right = `${14 + Math.floor(Math.random() * 58)}px`;
+        el.style.setProperty('--sway-1', `${(Math.random() - 0.5) * 26}px`);
+        el.style.setProperty('--sway-2', `${(Math.random() - 0.5) * 34}px`);
+        el.style.setProperty('--sway-3', `${(Math.random() - 0.5) * 26}px`);
         heartsLayer.appendChild(el);
-        setTimeout(() => el.remove(), 2150);
-      }, i * 90);
+        setTimeout(() => el.remove(), 2650);
+      }, i * 110);
     }
-  };
-
-  const bumpLikes = (delta = 1) => {
-    likeCount += delta;
-    if (likeCountEl) likeCountEl.textContent = formatNumber(likeCount);
-    try {
-      localStorage.setItem(LIKES_KEY, String(likeCount));
-    } catch {}
   };
 
   if (likeBtn) {
     likeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      bumpLikes(1);
-      spawnFloatingHearts(2);
+      spawnFloatingHearts(3);
     });
   }
 
   if (!REDUCED_MOTION) {
     setInterval(() => {
-      if (isBlessingOpen && !document.hidden && !document.body.classList.contains('gate-locked')) {
+      if (!document.hidden && !document.body.classList.contains('gate-locked')) {
         spawnFloatingHearts(1);
       }
-    }, 3600);
+    }, 2800);
   }
 
   if (commentForm && commentInput) {
@@ -960,14 +976,78 @@ function initLiveBlessings() {
         return;
       }
       const author = (senderInput && senderInput.value.trim()) || 'Khách quý';
-      const msg = { author, text };
+      const msg = { author, time: formatNowStamp(), text };
+      if (!isStreamVisible) setStreamVisible(true);
       appendMessageEl(msg);
       persistMessage(msg);
       commentInput.value = '';
-      bumpLikes(1);
-      spawnFloatingHearts(3);
+      if (nameBar) nameBar.hidden = true;
+      spawnFloatingHearts(4);
     });
   }
+}
+
+/* --------------------------------------------------------------------------
+   11. Modal Hộp Mừng Cưới (mở từ nút hộp quà trên thanh chúc phúc)
+   -------------------------------------------------------------------------- */
+function initGiftModal() {
+  const modal = document.getElementById('giftModal');
+  const openBtn = document.getElementById('dockGiftBtn');
+  const closeBtn = document.getElementById('closeGiftBtn');
+  const toastEl = document.getElementById('giftCopyToast');
+  const copyBtns = Array.from(document.querySelectorAll('.gift-copy-btn'));
+
+  if (!modal || !openBtn || !closeBtn) return;
+
+  const openModal = () => {
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  };
+
+  const closeModal = () => {
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (toastEl) toastEl.textContent = '';
+  };
+
+  openBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openModal();
+  });
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  copyBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy || '';
+      const label = btn.dataset.label || '';
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = value;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+      }
+      if (toastEl) {
+        toastEl.textContent = `Đã sao chép STK ${label}: ${value}`;
+        setTimeout(() => {
+          toastEl.textContent = '';
+        }, 2800);
+      }
+    });
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -1229,6 +1309,7 @@ function escapeHtml(str) {
    -------------------------------------------------------------------------- */
 function initAmbientMusic() {
   const toggleBtn = document.getElementById('musicToggle');
+  const dockMusicBtn = document.getElementById('dockMusicBtn');
   const vinylHub = document.getElementById('vinylHub');
   const vinylStatusPill = document.getElementById('vinylStatusPill');
 
@@ -1246,6 +1327,7 @@ function initAmbientMusic() {
 
   const syncMusicUI = () => {
     if (toggleBtn) toggleBtn.classList.toggle('is-playing', isPlaying);
+    if (dockMusicBtn) dockMusicBtn.classList.toggle('is-playing', isPlaying);
     if (vinylHub) vinylHub.classList.toggle('is-playing', isPlaying);
     if (vinylStatusPill) {
       vinylStatusPill.textContent = isPlaying ? '♫ Đang phát nhạc' : '♪ Chạm đĩa phát nhạc';
@@ -1300,5 +1382,11 @@ function initAmbientMusic() {
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', toggleWeddingMusic);
+  }
+  if (dockMusicBtn) {
+    dockMusicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleWeddingMusic();
+    });
   }
 }
