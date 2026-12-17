@@ -1,8 +1,8 @@
 /* ==========================================================================
-   THIỆP CƯỚI BURGUNDY VELVET & MAU_04 — INTERACTIVE ENGINE (MOBILE-FIRST)
-   - Màn mở đầu điện ảnh: phong bì trung tâm -> 2 bàn tay trượt vào nắm thiệp
-     -> hiện thông tin khách mời -> chạm mở nắp 3D & chuyển cảnh vào trang lời mời
-   - Trang Khoảnh Khắc: cuộn phim 35mm uốn hình trụ 3D xoay quanh đĩa nhạc trung tâm
+   THIỆP CƯỚI BURGUNDY VELVET & MAU_04 — INTERACTIVE ENGINE v2 (MOBILE-FIRST)
+   - Màn mở đầu điện ảnh: phong bì trung tâm -> 2 bàn tay nắm thiệp -> mở lời mời
+   - Cuộn phim 3D & đĩa nhạc nằm ngang quay đồng bộ 1:1 cùng chiều cùng lúc
+   - Chúc phúc & Tặng quà trực tuyến phong cách TikTok Live + Hộp Mừng Cưới QR
    ========================================================================== */
 
 const WEDDING_PHOTOS = [
@@ -23,6 +23,7 @@ const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-
 let openLightboxAt = () => {};
 let triggerCelebration = () => {};
 let toggleWeddingMusic = () => {};
+let openQrModal = () => {};
 
 document.addEventListener('DOMContentLoaded', () => {
   initAmbientMusic();
@@ -36,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initFilmCylinder();
   initDuoMorphing();
   initFilmstrip();
-  initDressCodeSwatches();
+  initQrModal();
+  initLiveBlessings();
   initMapModal();
   initRsvpForm();
 });
@@ -49,28 +51,24 @@ function initOpeningGate() {
   const openBtn = document.getElementById('openGateBtn');
   const guestNameEl = document.getElementById('gateGuestName');
   const rsvpNameInput = document.getElementById('guestName');
+  const liveNameInput = document.getElementById('liveSenderName');
 
   if (!gate || !openBtn) {
     document.body.classList.remove('gate-locked');
     return;
   }
 
-  // Hỗ trợ cá nhân hóa tên khách mời qua URL (?guest=Tên+Khách hoặc ?to=Tên+Khách)
+  // Cá nhân hóa tên khách mời qua URL (?guest=Tên+Khách hoặc ?to=Tên+Khách)
   try {
     const params = new URLSearchParams(window.location.search);
     const guestParam = (params.get('guest') || params.get('to') || '').trim();
-    if (guestParam && guestNameEl) {
-      guestNameEl.textContent = guestParam;
-      if (rsvpNameInput && !rsvpNameInput.value) {
-        rsvpNameInput.value = guestParam;
-      }
+    if (guestParam) {
+      if (guestNameEl) guestNameEl.textContent = guestParam;
+      if (rsvpNameInput && !rsvpNameInput.value) rsvpNameInput.value = guestParam;
+      if (liveNameInput && !liveNameInput.value) liveNameInput.value = guestParam;
     }
   } catch {}
 
-  // Chuỗi hoạt ảnh mở đầu tự động khi vừa bấm vào link:
-  // Bước 1: Hiện tấm thiệp ở trung tâm
-  // Bước 2: 2 đôi tay trượt từ góc trên-trái và dưới-phải vào nắm lấy tấm thiệp
-  // Bước 3: Hiện thông tin khách mời, tên cặp đôi và lời nhắc chạm mở
   if (REDUCED_MOTION) {
     gate.classList.add('is-envelope-ready', 'is-grasped', 'is-info-shown');
   } else {
@@ -85,13 +83,9 @@ function initOpeningGate() {
     if (opened) return;
     opened = true;
 
-    // Đảm bảo nếu khách bấm sớm thì vẫn chuyển cảnh mượt
     gate.classList.add('is-envelope-ready', 'is-grasped', 'is-opening');
-
-    // Bắn đợt ánh vàng champagne ngay lúc lật nắp phong bì
     triggerCelebration(34);
 
-    // Sau khi nắp phong bì lật 3D & rút nhẹ thiệp, tách đôi rèm nhung vào trang lời mời chính
     setTimeout(() => {
       gate.classList.add('is-opened');
       gate.setAttribute('aria-hidden', 'true');
@@ -113,7 +107,7 @@ function initOpeningGate() {
 }
 
 /* --------------------------------------------------------------------------
-   2. Hạt bụi vàng champagne & ánh nhung bay nhẹ (Canvas tối ưu pin mobile)
+   2. Bụi vàng champagne & ánh nhung bay nhẹ (Canvas tối ưu pin mobile)
    -------------------------------------------------------------------------- */
 function initAmbientParticles() {
   const canvas = document.getElementById('ambientCanvas');
@@ -127,7 +121,7 @@ function initAmbientParticles() {
   let rafId = null;
 
   const particles = [];
-  const COUNT = window.innerWidth <= 500 ? 22 : 28;
+  const COUNT = window.innerWidth <= 500 ? 20 : 26;
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -142,10 +136,10 @@ function initAmbientParticles() {
     p.x = Math.random() * width;
     p.y = randomY ? Math.random() * height : height + 10 + Math.random() * 40;
     p.r = 0.8 + Math.random() * 1.9;
-    p.vy = 0.14 + Math.random() * 0.3;
-    p.drift = (Math.random() - 0.5) * 0.28;
+    p.vy = 0.14 + Math.random() * 0.28;
+    p.drift = (Math.random() - 0.5) * 0.26;
     p.phase = Math.random() * Math.PI * 2;
-    p.alpha = 0.16 + Math.random() * 0.42;
+    p.alpha = 0.16 + Math.random() * 0.4;
     p.hue = Math.random() > 0.25 ? '238, 208, 156' : '246, 232, 214';
   };
 
@@ -198,7 +192,7 @@ function initAmbientParticles() {
 }
 
 /* --------------------------------------------------------------------------
-   3. Pháo giấy / cánh hoa ánh vàng khi mở thiệp hoặc gửi RSVP
+   3. Hiệu ứng pháo hoa / cánh hoa ánh vàng
    -------------------------------------------------------------------------- */
 function initCelebrationCanvas() {
   const canvas = document.getElementById('celebrationCanvas');
@@ -224,7 +218,7 @@ function initCelebrationCanvas() {
   resize();
   window.addEventListener('resize', resize, { passive: true });
 
-  const palette = ['#ebd0a3', '#d4b895', '#f5eee4', '#9e2636', '#c97a84'];
+  const palette = ['#ebd0a3', '#d4b895', '#f5eee4', '#b8243a', '#ff758f'];
 
   const animate = () => {
     ctx.clearRect(0, 0, width, height);
@@ -232,7 +226,7 @@ function initCelebrationCanvas() {
       const p = pieces[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.08;
+      p.vy += 0.085;
       p.vx *= 0.99;
       p.rot += p.vrot;
       p.life -= 0.012;
@@ -261,18 +255,18 @@ function initCelebrationCanvas() {
     }
   };
 
-  triggerCelebration = (count = 42) => {
+  triggerCelebration = (count = 40) => {
     resize();
     const originX = width * 0.5;
     const originY = height * 0.44;
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-      const speed = 1.6 + Math.random() * 4.4;
+      const speed = 1.6 + Math.random() * 4.6;
       pieces.push({
-        x: originX + (Math.random() - 0.5) * 30,
-        y: originY + (Math.random() - 0.5) * 20,
+        x: originX + (Math.random() - 0.5) * 36,
+        y: originY + (Math.random() - 0.5) * 24,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2.2,
+        vy: Math.sin(angle) * speed - 2.3,
         w: 2.6 + Math.random() * 3.8,
         h: 1.8 + Math.random() * 2.5,
         rot: Math.random() * Math.PI,
@@ -289,7 +283,7 @@ function initCelebrationCanvas() {
 }
 
 /* --------------------------------------------------------------------------
-   4. Cuộn mượt: Scroll Reveal, vẽ nét trái tim, vẽ timeline, parallax & ScrollSpy
+   4. Cuộn mượt: Scroll Reveal, vẽ trái tim, vẽ timeline, parallax & ScrollSpy
    -------------------------------------------------------------------------- */
 function initScrollEffects() {
   const reveals = document.querySelectorAll('.reveal');
@@ -493,12 +487,15 @@ function initCountdown() {
 }
 
 /* --------------------------------------------------------------------------
-   7. Cuộn phim 35mm hình trụ 3D xoay quanh Đĩa nhạc Vinyl trung tâm (10 ảnh Mau_04)
+   7. Cuộn phim 35mm hình trụ 3D + Mâm đĩa nhạc nằm ngang phía dưới
+      QUAY ĐỒNG BỘ 1:1 CÙNG CHIỀU CÙNG LÚC (kể cả khi tự xoay hoặc vuốt tay)
    -------------------------------------------------------------------------- */
 function initFilmCylinder() {
   const stage = document.getElementById('cylinderStage');
   const ring = document.getElementById('cylinderRing');
   const vinylBtn = document.getElementById('vinylDiscBtn');
+  const vinylStatusPill = document.getElementById('vinylStatusPill');
+  const vinylPlatter = document.getElementById('vinylPlatter');
   const vinylCover = document.getElementById('vinylCoverImg');
   const counterEl = document.getElementById('deckCounter');
   const captionEl = document.getElementById('deckCaption');
@@ -511,7 +508,6 @@ function initFilmCylinder() {
   const total = WEDDING_PHOTOS.length;
   const stepRad = (Math.PI * 2) / total;
 
-  // Tạo 10 khung cuộn phim 35mm
   const items = WEDDING_PHOTOS.map((photo, idx) => {
     const el = document.createElement('div');
     el.className = 'film-cylinder-item';
@@ -526,8 +522,8 @@ function initFilmCylinder() {
     return el;
   });
 
-  // Trạng thái góc quay 3D mượt bằng requestAnimationFrame
-  let angle = 0; // radian, 0 = ảnh 0 ở chính giữa mặt trước
+  // Một biến góc duy nhất điều khiển ĐỒNG THỜI cả cuộn phim 3D và mâm đĩa nhạc nằm ngang
+  let angle = 0;
   let velocity = 0;
   let targetAngle = null;
   let autoOrbit = !REDUCED_MOTION;
@@ -551,10 +547,10 @@ function initFilmCylinder() {
     }
   };
 
-  const renderCylinder = () => {
+  const renderCylinderAndTurntable = () => {
     const stageW = stage.clientWidth || 390;
     const radiusX = Math.min(168, Math.max(132, stageW * 0.4));
-    const tiltY = stageW <= 380 ? 34 : 40;
+    const tiltY = stageW <= 380 ? 22 : 26;
 
     let bestIdx = 0;
     let bestDepth = -2;
@@ -562,23 +558,21 @@ function initFilmCylinder() {
     for (let i = 0; i < total; i++) {
       const theta = angle + i * stepRad;
       const sinT = Math.sin(theta);
-      const cosT = Math.cos(theta); // +1 chính diện trước đĩa nhạc, -1 phía sau đĩa nhạc
+      const cosT = Math.cos(theta);
 
       if (cosT > bestDepth) {
         bestDepth = cosT;
         bestIdx = i;
       }
 
-      const norm = (cosT + 1) * 0.5; // 0 (sau cùng) -> 1 (trước cùng)
+      const norm = (cosT + 1) * 0.5;
       const x = sinT * radiusX;
-      // Ảnh phía trước uốn hơi thấp hơn đĩa nhạc, ảnh phía sau vòng cao hơn sau đĩa nhạc
       const y = cosT * tiltY;
-      const scale = 0.62 + norm * 0.42;
-      const rotY = sinT * 54;
-      // Z-index tách biệt rõ trước (20..35) và sau (4..12) so với đĩa nhạc trung tâm (z-index: 15)
-      const zIndex = cosT >= 0 ? 20 + Math.round(cosT * 15) : 4 + Math.round(norm * 10);
-      const opacity = 0.34 + Math.pow(norm, 1.15) * 0.66;
-      const brightness = 0.54 + norm * 0.5;
+      const scale = 0.64 + norm * 0.4;
+      const rotY = sinT * 52;
+      const zIndex = 10 + Math.round(norm * 25);
+      const opacity = 0.36 + Math.pow(norm, 1.12) * 0.64;
+      const brightness = 0.56 + norm * 0.48;
 
       const el = items[i];
       el.style.zIndex = String(zIndex);
@@ -590,6 +584,14 @@ function initFilmCylinder() {
     for (let i = 0; i < total; i++) {
       items[i].classList.toggle('is-front', i === bestIdx);
     }
+
+    // Đồng bộ 1:1 góc xoay của mâm đĩa vinyl nằm ngang với vòng cuộn phim:
+    // Khi angle giảm (ảnh trước di chuyển từ phải -> trái), rotateZ(+deg) cũng kéo cạnh trước đĩa từ phải -> trái!
+    if (vinylPlatter) {
+      const vinylDeg = (-angle * 180) / Math.PI;
+      vinylPlatter.style.transform = `rotateZ(${vinylDeg.toFixed(2)}deg)`;
+    }
+
     updateFrontMeta(bestIdx);
   };
 
@@ -606,32 +608,21 @@ function initFilmCylinder() {
             angle = targetAngle;
             targetAngle = null;
           }
-        } else {
-          if (Math.abs(velocity) > 0.0005) {
-            angle += velocity;
-            velocity *= 0.935;
-          } else if (autoOrbit) {
-            // Tự xoay nhẹ nhàng liên tục quanh đĩa nhạc
-            angle -= dt * 0.24;
-          }
+        } else if (Math.abs(velocity) > 0.0005) {
+          angle += velocity;
+          velocity *= 0.935;
+        } else if (autoOrbit) {
+          angle -= dt * 0.28;
         }
       }
-      renderCylinder();
+      renderCylinderAndTurntable();
     }
 
     rafId = requestAnimationFrame(animate);
   };
 
-  // Xoay chính xác 1 khung phim (36 độ) về trước hoặc sau
-  const stepBy = (dir) => {
-    // dir = +1 -> sang ảnh kế tiếp (index tăng => góc giảm)
-    const nextIdx = (frontIndex + dir + total) % total;
-    rotateToIndex(nextIdx);
-  };
-
   const rotateToIndex = (idx) => {
     const desired = -idx * stepRad;
-    // Chọn đường xoay ngắn nhất theo vòng tròn 2π
     let delta = (desired - angle) % (Math.PI * 2);
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
@@ -639,18 +630,19 @@ function initFilmCylinder() {
     velocity = 0;
   };
 
-  // Vuốt tay quay cuộn phim hình trụ mượt có quán tính trên mobile
-  let dragStartX = 0;
+  const stepBy = (dir) => {
+    const nextIdx = (frontIndex + dir + total) % total;
+    rotateToIndex(nextIdx);
+  };
+
   let dragLastX = 0;
   let dragDistance = 0;
 
   stage.addEventListener('pointerdown', (e) => {
-    // Nếu người dùng bấm vào nút đĩa nhạc trung tâm thì không bắt đầu kéo
-    if (e.target.closest('#vinylDiscBtn')) return;
+    if (e.target.closest('#vinylDiscBtn') || e.target.closest('#vinylStatusPill')) return;
     isDragging = true;
     targetAngle = null;
     velocity = 0;
-    dragStartX = e.clientX;
     dragLastX = e.clientX;
     dragDistance = 0;
     stage.classList.add('is-dragging');
@@ -675,7 +667,6 @@ function initFilmCylinder() {
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
-  // Chạm vào ảnh trên cuộn phim: nếu là ảnh trước mặt -> mở Lightbox; nếu là ảnh bên cạnh -> xoay nó ra chính diện
   items.forEach((el, idx) => {
     el.addEventListener('click', (e) => {
       if (dragDistance > 12) return;
@@ -688,20 +679,20 @@ function initFilmCylinder() {
     });
   });
 
-  // Chạm vào đĩa nhạc trung tâm để bật / tắt nhạc nền
-  if (vinylBtn) {
-    vinylBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleWeddingMusic();
-    });
-  }
+  const handleVinylToggle = (e) => {
+    e.stopPropagation();
+    toggleWeddingMusic();
+  };
+
+  if (vinylBtn) vinylBtn.addEventListener('click', handleVinylToggle);
+  if (vinylStatusPill) vinylStatusPill.addEventListener('click', handleVinylToggle);
 
   if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-1));
   if (nextBtn) nextBtn.addEventListener('click', () => stepBy(1));
 
   if (orbitToggleBtn) {
     const syncOrbitLabel = () => {
-      orbitToggleBtn.textContent = autoOrbit ? 'Đang xoay tự động' : 'Chạm để xoay tiếp';
+      orbitToggleBtn.textContent = autoOrbit ? 'Đang xoay đồng bộ' : 'Chạm để xoay tiếp';
     };
     syncOrbitLabel();
     orbitToggleBtn.addEventListener('click', () => {
@@ -710,7 +701,7 @@ function initFilmCylinder() {
     });
   }
 
-  renderCylinder();
+  renderCylinderAndTurntable();
   rafId = requestAnimationFrame(animate);
 
   window.addEventListener('beforeunload', () => {
@@ -719,7 +710,7 @@ function initFilmCylinder() {
 }
 
 /* --------------------------------------------------------------------------
-   8. Bộ đôi khung vòm chuyển ảnh nhịp nhàng (Morphing Portrait Duo)
+   8. Bộ đôi khung vòm chuyển ảnh nhịp nhàng
    -------------------------------------------------------------------------- */
 function initDuoMorphing() {
   const setupCard = (btnId, intervalMs, initialDelay) => {
@@ -752,7 +743,7 @@ function initDuoMorphing() {
 }
 
 /* --------------------------------------------------------------------------
-   9. Dải phim đôi chạy ngược chiều (t1..t5 trái, t6..t10 phải) + tap mở Lightbox
+   9. Dải phim đôi chạy ngược chiều (t1..t5 trái, t6..t10 phải)
    -------------------------------------------------------------------------- */
 function initFilmstrip() {
   const track1 = document.getElementById('filmstripTrack1');
@@ -784,7 +775,369 @@ function initFilmstrip() {
 }
 
 /* --------------------------------------------------------------------------
-   10. Lightbox toàn màn hình (vuốt mobile, bàn phím, thanh thumbnail 10 ảnh)
+   10. CHÚC PHÚC & TẶNG QUÀ TRỰC TUYẾN (PHONG CÁCH TIKTOK LIVE)
+   -------------------------------------------------------------------------- */
+function initLiveBlessings() {
+  const STORAGE_KEY = 'wedding_live_blessings_v1';
+  const LIKES_KEY = 'wedding_live_likes_v1';
+
+  const chatFeed = document.getElementById('liveChatFeed');
+  const giftBanners = document.getElementById('liveGiftBanners');
+  const vipFx = document.getElementById('liveVipFx');
+  const heartsLayer = document.getElementById('liveHeartsLayer');
+  const likeCountEl = document.getElementById('liveLikeCount');
+  const senderInput = document.getElementById('liveSenderName');
+  const commentForm = document.getElementById('liveCommentForm');
+  const commentInput = document.getElementById('liveCommentInput');
+  const likeBtn = document.getElementById('liveLikeBtn');
+  const toggleGiftBtn = document.getElementById('toggleGiftTrayBtn');
+  const closeGiftBtn = document.getElementById('closeGiftTrayBtn');
+  const giftTray = document.getElementById('giftTray');
+  const giftGrid = document.getElementById('giftGrid');
+  const openQrQuickBtn = document.getElementById('openQrQuickBtn');
+  const openQrFromTrayBtn = document.getElementById('openQrFromTrayBtn');
+
+  if (!chatFeed) return;
+
+  const DEFAULT_MESSAGES = [
+    { author: 'Lan Phương', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc, sớm đón tin vui nhé! 🥂', isGift: false },
+    { author: 'Gia đình chú Hùng', text: 'Chúc hai con luôn yêu thương, đồng hành và bình an bên nhau trọn đời ❤️', isGift: false },
+    { author: 'Đức Minh', text: 'vừa gửi tặng 🌹 Hoa Hồng Đỏ ×3 — Cô dâu chú rể đẹp đôi quá!', isGift: true },
+    { author: 'Thu Hà', text: 'Nhất định sẽ có mặt đúng giờ 17:30 để chung vui cùng hai bạn!', isGift: false },
+    { author: 'Hội bạn Đại Học', text: 'vừa gửi tặng 🥂 Tháp Champagne — Chúc mừng ngày trọng đại!', isGift: true },
+  ];
+
+  let likeCount = 1286;
+  try {
+    const savedLikes = Number(localStorage.getItem(LIKES_KEY));
+    if (savedLikes && savedLikes > likeCount) likeCount = savedLikes;
+  } catch {}
+
+  const formatNumber = (n) => n.toLocaleString('vi-VN');
+  if (likeCountEl) likeCountEl.textContent = formatNumber(likeCount);
+
+  const getInitials = (name) => {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'K';
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  };
+
+  const appendMessageEl = (msg) => {
+    const div = document.createElement('div');
+    div.className = `live-msg${msg.isGift ? ' is-gift-msg' : ''}`;
+    div.innerHTML = `
+      <span class="live-msg-avatar">${escapeHtml(getInitials(msg.author))}</span>
+      <span class="live-msg-body">
+        <span class="live-msg-author">${escapeHtml(msg.author)}</span>${escapeHtml(msg.text)}
+      </span>
+    `;
+    chatFeed.appendChild(div);
+    // Giới hạn tối đa 30 tin gần nhất để tối ưu DOM trên mobile
+    while (chatFeed.children.length > 30) {
+      chatFeed.removeChild(chatFeed.firstChild);
+    }
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+  };
+
+  // Tải tin mẫu + tin khách đã gửi
+  let savedMessages = [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) savedMessages = parsed;
+    }
+  } catch {}
+
+  [...DEFAULT_MESSAGES, ...savedMessages].forEach(appendMessageEl);
+
+  const persistMessage = (msg) => {
+    savedMessages.push(msg);
+    if (savedMessages.length > 20) savedMessages = savedMessages.slice(-20);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMessages));
+    } catch {}
+  };
+
+  // Thả tim bay lượn kiểu TikTok
+  const HEART_COLORS = ['#ff4d6d', '#ff758f', '#ebd0a3', '#f5eee4', '#d63052'];
+  const HEART_SHAPES = ['♥', '❤', '♥', '✦'];
+
+  const spawnFloatingHearts = (count = 1) => {
+    if (!heartsLayer) return;
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const el = document.createElement('span');
+        el.className = 'floating-heart';
+        el.textContent = HEART_SHAPES[Math.floor(Math.random() * HEART_SHAPES.length)];
+        el.style.color = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+        el.style.fontSize = `${16 + Math.floor(Math.random() * 11)}px`;
+        el.style.right = `${10 + Math.floor(Math.random() * 26)}px`;
+        el.style.setProperty('--sway-1', `${(Math.random() - 0.5) * 28}px`);
+        el.style.setProperty('--sway-2', `${(Math.random() - 0.5) * 36}px`);
+        el.style.setProperty('--sway-3', `${(Math.random() - 0.5) * 28}px`);
+        heartsLayer.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }, i * 90);
+    }
+  };
+
+  const bumpLikes = (delta = 1) => {
+    likeCount += delta;
+    if (likeCountEl) likeCountEl.textContent = formatNumber(likeCount);
+    try {
+      localStorage.setItem(LIKES_KEY, String(likeCount));
+    } catch {}
+  };
+
+  if (likeBtn) {
+    likeBtn.addEventListener('click', () => {
+      bumpLikes(1);
+      spawnFloatingHearts(2);
+    });
+  }
+
+  // Nhẹ nhàng thả 1 trái tim tự nhiên mỗi ~4 giây tạo không khí livestream ấm áp
+  if (!REDUCED_MOTION) {
+    setInterval(() => {
+      if (!document.hidden && !document.body.classList.contains('gate-locked')) {
+        spawnFloatingHearts(1);
+      }
+    }, 4200);
+  }
+
+  // Quản lý Combo Banner quà tặng (nhấn liên tiếp cùng 1 món quà -> tăng ×2, ×3, ×4...)
+  const activeCombos = new Map();
+
+  const showGiftBanner = (sender, giftId, giftIcon, giftName) => {
+    if (!giftBanners) return;
+    const key = `${sender}__${giftId}`;
+    const existing = activeCombos.get(key);
+
+    if (existing) {
+      clearTimeout(existing.timer);
+      existing.count += 1;
+      existing.comboEl.textContent = `×${existing.count}`;
+      existing.comboEl.classList.remove('is-bump');
+      void existing.comboEl.offsetWidth;
+      existing.comboEl.classList.add('is-bump');
+      existing.timer = setTimeout(() => {
+        existing.el.classList.add('is-leaving');
+        setTimeout(() => existing.el.remove(), 360);
+        activeCombos.delete(key);
+      }, 3200);
+      return existing.count;
+    }
+
+    // Chỉ giữ tối đa 2 banner chồng lên nhau cho gọn trên mobile
+    while (giftBanners.children.length >= 2) {
+      giftBanners.removeChild(giftBanners.firstChild);
+    }
+
+    const banner = document.createElement('div');
+    banner.className = 'gift-banner';
+    banner.innerHTML = `
+      <span class="gift-banner-avatar">${escapeHtml(getInitials(sender))}</span>
+      <span class="gift-banner-text">
+        <span class="gift-banner-sender">${escapeHtml(sender)}</span>
+        <span class="gift-banner-action">đã tặng ${escapeHtml(giftName)}</span>
+      </span>
+      <span class="gift-banner-icon">${giftIcon}</span>
+      <span class="gift-banner-combo is-bump">×1</span>
+    `;
+    const comboEl = banner.querySelector('.gift-banner-combo');
+    giftBanners.appendChild(banner);
+
+    const record = {
+      el: banner,
+      comboEl,
+      count: 1,
+      timer: setTimeout(() => {
+        banner.classList.add('is-leaving');
+        setTimeout(() => banner.remove(), 360);
+        activeCombos.delete(key);
+      }, 3200),
+    };
+    activeCombos.set(key, record);
+    return 1;
+  };
+
+  const showVipStageEffect = (sender, giftIcon, giftName, tier) => {
+    if (!vipFx) return;
+    vipFx.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'vip-burst-card';
+    card.innerHTML = `
+      <span class="vip-burst-emoji">${giftIcon}</span>
+      <span class="vip-burst-title">${escapeHtml(giftName)}</span>
+      <span class="vip-burst-sender">${escapeHtml(sender)} vừa gửi quà chúc phúc!</span>
+    `;
+    vipFx.appendChild(card);
+    setTimeout(() => {
+      if (card.parentNode === vipFx) card.remove();
+    }, 2450);
+
+    triggerCelebration(tier === 'grand' ? 56 : 28);
+  };
+
+  // Gửi bình luận chúc phúc
+  if (commentForm && commentInput) {
+    commentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = commentInput.value.trim();
+      if (!text) {
+        commentInput.focus();
+        return;
+      }
+      const author = (senderInput && senderInput.value.trim()) || 'Khách quý';
+      const msg = { author, text, isGift: false };
+      appendMessageEl(msg);
+      persistMessage(msg);
+      commentInput.value = '';
+      bumpLikes(2);
+      spawnFloatingHearts(3);
+    });
+  }
+
+  // Mở / Đóng khay quà tặng
+  const setTrayOpen = (open) => {
+    if (!giftTray || !toggleGiftBtn) return;
+    giftTray.hidden = !open;
+    toggleGiftBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  if (toggleGiftBtn) {
+    toggleGiftBtn.addEventListener('click', () => {
+      setTrayOpen(giftTray.hidden);
+    });
+  }
+  if (closeGiftBtn) {
+    closeGiftBtn.addEventListener('click', () => setTrayOpen(false));
+  }
+
+  // Bấm tặng quà trong khay quà
+  if (giftGrid) {
+    giftGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gift-item');
+      if (!btn) return;
+      const giftId = btn.dataset.giftId || 'rose';
+      const giftIcon = btn.dataset.giftIcon || '🌹';
+      const giftName = btn.dataset.giftName || 'Quà chúc phúc';
+      const giftTier = btn.dataset.giftTier || 'normal';
+      const sender = (senderInput && senderInput.value.trim()) || 'Khách quý';
+
+      const combo = showGiftBanner(sender, giftId, giftIcon, giftName);
+      bumpLikes(giftTier === 'grand' ? 20 : giftTier === 'vip' ? 10 : 5);
+      spawnFloatingHearts(giftTier === 'grand' ? 8 : 5);
+
+      if (combo === 1) {
+        const msg = { author: sender, text: `vừa gửi tặng ${giftIcon} ${giftName}!`, isGift: true };
+        appendMessageEl(msg);
+        persistMessage(msg);
+      }
+
+      if (giftTier === 'vip' || giftTier === 'grand') {
+        showVipStageEffect(sender, giftIcon, giftName, giftTier);
+      }
+    });
+  }
+
+  if (openQrQuickBtn) openQrQuickBtn.addEventListener('click', () => openQrModal());
+  if (openQrFromTrayBtn) {
+    openQrFromTrayBtn.addEventListener('click', () => {
+      setTrayOpen(false);
+      openQrModal();
+    });
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Modal Hộp Mừng Cưới QR (Chuyển đổi Chú Rể / Cô Dâu & Sao chép STK)
+   -------------------------------------------------------------------------- */
+function initQrModal() {
+  const modal = document.getElementById('qrModal');
+  const closeBtn = document.getElementById('closeQrBtn');
+  const tabs = Array.from(document.querySelectorAll('.qr-tab'));
+  const bankNameEl = document.getElementById('qrBankName');
+  const ownerEl = document.getElementById('qrOwner');
+  const numberEl = document.getElementById('qrNumber');
+  const copyBtn = document.getElementById('copyBankBtn');
+  const toastEl = document.getElementById('qrCopyToast');
+
+  if (!modal || !closeBtn) return;
+
+  const ACCOUNTS = {
+    groom: { bank: 'Vietcombank', owner: 'NGUYỄN TUẤN NAM', number: '0123 4567 8999' },
+    bride: { bank: 'Techcombank', owner: 'TRẦN CHI XUÂN', number: '1903 8866 9999' },
+  };
+
+  let activeBank = 'groom';
+
+  const renderBank = (key) => {
+    activeBank = key;
+    const acc = ACCOUNTS[key] || ACCOUNTS.groom;
+    if (bankNameEl) bankNameEl.textContent = acc.bank;
+    if (ownerEl) ownerEl.textContent = acc.owner;
+    if (numberEl) numberEl.textContent = acc.number;
+    if (toastEl) toastEl.textContent = '';
+    tabs.forEach((t) => {
+      const isActive = t.dataset.bank === key;
+      t.classList.toggle('is-active', isActive);
+      t.setAttribute('aria-selected', String(isActive));
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => renderBank(tab.dataset.bank || 'groom'));
+  });
+
+  openQrModal = () => {
+    renderBank(activeBank);
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  };
+
+  const closeModal = () => {
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  if (copyBtn && toastEl) {
+    copyBtn.addEventListener('click', async () => {
+      const rawNum = ACCOUNTS[activeBank].number.replace(/\s+/g, '');
+      try {
+        await navigator.clipboard.writeText(rawNum);
+        toastEl.textContent = 'Đã sao chép số tài khoản!';
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = rawNum;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        toastEl.textContent = 'Đã sao chép số tài khoản!';
+      }
+      setTimeout(() => {
+        toastEl.textContent = '';
+      }, 2600);
+    });
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Lightbox toàn màn hình (vuốt mobile, bàn phím, thanh thumbnail 10 ảnh)
    -------------------------------------------------------------------------- */
 function initLightbox() {
   const modal = document.getElementById('lightboxModal');
@@ -884,29 +1237,7 @@ function initLightbox() {
 }
 
 /* --------------------------------------------------------------------------
-   11. Bảng màu Dress-code tương tác
-   -------------------------------------------------------------------------- */
-function initDressCodeSwatches() {
-  const buttons = document.querySelectorAll('.swatch-btn');
-  const caption = document.getElementById('swatchCaption');
-  if (!buttons.length || !caption) return;
-
-  const defaultText = caption.textContent;
-  buttons.forEach((btn) => {
-    const showName = () => {
-      buttons.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      caption.textContent = btn.dataset.colorName || defaultText;
-      caption.classList.add('is-highlighted');
-    };
-    btn.addEventListener('mouseenter', showName);
-    btn.addEventListener('focus', showName);
-    btn.addEventListener('click', showName);
-  });
-}
-
-/* --------------------------------------------------------------------------
-   12. Modal Bản đồ & Sao chép địa chỉ
+   13. Modal Bản đồ & Sao chép địa chỉ
    -------------------------------------------------------------------------- */
 function initMapModal() {
   const modal = document.getElementById('mapModal');
@@ -966,45 +1297,22 @@ function initMapModal() {
 }
 
 /* --------------------------------------------------------------------------
-   13. Form Xác nhận tham dự (RSVP) + Lưu localStorage + Pháo hoa chúc mừng
+   14. Form Xác nhận tham dự (RSVP gọn gàng — không còn mục đồ uống)
    -------------------------------------------------------------------------- */
 function initRsvpForm() {
-  const STORAGE_KEY = 'wedding_rsvp_tuannam_chixuan_v1';
+  const STORAGE_KEY = 'wedding_rsvp_tuannam_chixuan_v2';
   const form = document.getElementById('rsvpForm');
   const successBox = document.getElementById('rsvpSuccess');
   const successSummary = document.getElementById('successSummary');
   const editBtn = document.getElementById('editRsvpBtn');
   const formError = document.getElementById('formError');
-  const drinksFieldset = document.getElementById('drinksFieldset');
-  const noAlcoholCheck = document.getElementById('noAlcoholCheck');
 
   if (!form || !successBox || !successSummary) return;
 
-  const alcoholicChecks = Array.from(form.querySelectorAll('input[data-alcoholic="true"]'));
   const attendanceRadios = Array.from(form.querySelectorAll('input[name="attendance"]'));
-
-  const syncAttendanceState = () => {
-    const selected = form.querySelector('input[name="attendance"]:checked');
-    const isDeclined = selected && selected.value === 'no';
-    if (drinksFieldset) drinksFieldset.classList.toggle('is-disabled', Boolean(isDeclined));
-  };
-
   attendanceRadios.forEach((radio) => {
     radio.addEventListener('change', () => {
-      syncAttendanceState();
       formError.textContent = '';
-    });
-  });
-
-  if (noAlcoholCheck) {
-    noAlcoholCheck.addEventListener('change', () => {
-      if (noAlcoholCheck.checked) alcoholicChecks.forEach((cb) => (cb.checked = false));
-    });
-  }
-
-  alcoholicChecks.forEach((cb) => {
-    cb.addEventListener('change', () => {
-      if (cb.checked && noAlcoholCheck) noAlcoholCheck.checked = false;
     });
   });
 
@@ -1014,12 +1322,7 @@ function initRsvpForm() {
         ? 'Chúng tôi rất hạnh phúc khi biết bạn sẽ đến chung vui cùng gia đình.'
         : 'Chúng tôi rất tiếc khi bạn không thể sắp xếp tham dự, cảm ơn bạn đã gửi lời phản hồi.';
 
-    const drinkLine =
-      data.attendance === 'yes' && data.drinks.length
-        ? `<br /><strong>Thức uống đã chọn:</strong> ${escapeHtml(data.drinks.join(', '))}.`
-        : '';
-
-    successSummary.innerHTML = `Cảm ơn <strong>${escapeHtml(data.name)}</strong>!<br />${statusLine}${drinkLine}`;
+    successSummary.innerHTML = `Cảm ơn <strong>${escapeHtml(data.name)}</strong>!<br />${statusLine}`;
     form.hidden = true;
     successBox.hidden = false;
   };
@@ -1032,12 +1335,6 @@ function initRsvpForm() {
         form.guestName.value = saved.name;
         const radio = form.querySelector(`input[name="attendance"][value="${saved.attendance}"]`);
         if (radio) radio.checked = true;
-        if (Array.isArray(saved.drinks)) {
-          form.querySelectorAll('input[name="drinks"]').forEach((cb) => {
-            cb.checked = saved.drinks.includes(cb.value);
-          });
-        }
-        syncAttendanceState();
         renderSuccess(saved);
       }
     }
@@ -1061,15 +1358,9 @@ function initRsvpForm() {
       return;
     }
 
-    const drinks =
-      attendanceEl.value === 'yes'
-        ? Array.from(form.querySelectorAll('input[name="drinks"]:checked')).map((el) => el.value)
-        : [];
-
     const payload = {
       name,
       attendance: attendanceEl.value,
-      drinks,
       submittedAt: new Date().toISOString(),
     };
 
@@ -1100,7 +1391,7 @@ function escapeHtml(str) {
 }
 
 /* --------------------------------------------------------------------------
-   14. Nhạc nền cổ điển (Web Audio API) — đồng bộ nút góc phải & Đĩa nhạc Vinyl trung tâm
+   15. Nhạc nền cổ điển (Web Audio API) — đồng bộ nút góc phải & Mâm đĩa nhạc
    -------------------------------------------------------------------------- */
 function initAmbientMusic() {
   const toggleBtn = document.getElementById('musicToggle');
@@ -1123,7 +1414,7 @@ function initAmbientMusic() {
     if (toggleBtn) toggleBtn.classList.toggle('is-playing', isPlaying);
     if (vinylHub) vinylHub.classList.toggle('is-playing', isPlaying);
     if (vinylStatusPill) {
-      vinylStatusPill.textContent = isPlaying ? '♫ Đang phát nhạc' : '♪ Chạm phát nhạc';
+      vinylStatusPill.textContent = isPlaying ? '♫ Đang phát nhạc' : '♪ Chạm đĩa phát nhạc';
     }
   };
 
