@@ -2029,133 +2029,33 @@ section[id] {
   margin-bottom: 18px;
 }
 
-.live-stage {
+.blessing-box {
   position: relative;
-  width: 91%;
+  width: 90%;
   margin: 0 auto 8px;
-  min-height: 520px;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1.2px solid rgba(232, 202, 154, 0.42);
-  box-shadow:
-    0 24px 52px rgba(8, 0, 2, 0.62),
-    inset 0 1px 0 rgba(255, 240, 215, 0.14);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #220307;
   text-align: left;
+  border-radius: 18px;
+  border: 1px solid rgba(232, 202, 154, 0.3);
+  background: linear-gradient(180deg, rgba(24, 2, 6, 0.42) 0%, rgba(18, 1, 4, 0.68) 100%);
+  box-shadow: 0 14px 32px rgba(8, 0, 2, 0.45);
+  overflow: hidden;
 }
 
-.live-bg-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.live-bg-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  filter: blur(4px) brightness(0.45) saturate(1.1);
-  transform: scale(1.06);
-}
-
-.live-bg-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(28, 3, 7, 0.72) 0%,
-    rgba(36, 5, 10, 0.42) 34%,
-    rgba(24, 2, 6, 0.78) 72%,
-    rgba(18, 1, 4, 0.95) 100%
-  );
-}
-
-/* Thanh LIVE topbar */
-.live-header {
+.blessing-feed-area {
   position: relative;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 12px 8px;
-}
-
-.live-host-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
-  background: rgba(24, 2, 6, 0.68);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(235, 208, 163, 0.32);
-}
-
-.live-host-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--gold-bright);
-}
-
-.live-host-meta {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.live-host-name {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ivory-light);
-}
-
-.live-host-sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
-  color: var(--gold-bright);
-  letter-spacing: 0.03em;
-}
-
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff3b5c;
-  box-shadow: 0 0 8px #ff3b5c;
-  animation: livePulse 1.4s ease-in-out infinite;
-}
-
-@keyframes livePulse {
-  0%, 100% { transform: scale(0.9); opacity: 0.7; }
-  50% { transform: scale(1.25); opacity: 1; }
-}
-
-.live-stats {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .live-stat-pill {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: rgba(24, 2, 6, 0.68);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(235, 208, 163, 0.3);
-  font-size: 11px;
+  background: rgba(68, 11, 20, 0.72);
+  border: 1px solid rgba(235, 208, 163, 0.34);
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--ivory-light);
   font-variant-numeric: tabular-nums;
@@ -2163,167 +2063,16 @@ section[id] {
 
 .live-heart-icon {
   color: #ff4d6d;
-  font-size: 12px;
+  font-size: 13px;
 }
 
-/* Hiệu ứng quà VIP bung nổi bật phía trên khu vực chat (không bao giờ bị thanh nhập che) */
-.live-vip-fx {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 112px;
-}
-
-.vip-burst-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 16px 22px;
-  border-radius: 18px;
-  background: radial-gradient(circle, rgba(96, 16, 28, 0.92) 0%, rgba(36, 4, 9, 0.94) 100%);
-  border: 1.5px solid var(--gold-bright);
-  box-shadow: 0 0 36px rgba(235, 208, 163, 0.45), 0 18px 40px rgba(0, 0, 0, 0.65);
-  text-align: center;
-  animation: vipPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.vip-burst-emoji {
-  font-size: 54px;
-  line-height: 1.1;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-  animation: vipBounce 0.6s ease-in-out 2;
-}
-
-.vip-burst-title {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--gold-bright);
-}
-
-.vip-burst-sender {
-  font-size: 11px;
-  color: var(--ivory-light);
-}
-
-@keyframes vipPop {
-  0% { opacity: 0; transform: scale(0.55) translateY(20px); }
-  16% { opacity: 1; transform: scale(1.04) translateY(0); }
-  78% { opacity: 1; transform: scale(1) translateY(-4px); }
-  100% { opacity: 0; transform: scale(0.92) translateY(-28px); }
-}
-
-@keyframes vipBounce {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.16) rotate(-5deg); }
-}
-
-/* Combo banner quà tặng trượt từ trái sang (giống TikTok Live) */
-.live-gift-banners {
-  position: relative;
-  z-index: 7;
-  min-height: 82px;
-  padding: 4px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.gift-banner {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  max-width: 92%;
-  padding: 6px 14px 6px 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(96, 15, 28, 0.94) 0%, rgba(132, 24, 40, 0.88) 72%, rgba(212, 168, 108, 0.58) 100%);
-  border: 1px solid rgba(242, 214, 164, 0.65);
-  box-shadow: 0 8px 22px rgba(8, 0, 2, 0.52);
-  animation: bannerSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.gift-banner.is-leaving {
-  opacity: 0;
-  transform: translateX(-24px);
-}
-
-@keyframes bannerSlideIn {
-  from { opacity: 0; transform: translateX(-90%); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.gift-banner-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ebd0a3, #b58547);
-  color: #3a080f;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.gift-banner-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.gift-banner-sender {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ivory-light);
-}
-
-.gift-banner-action {
-  font-size: 10px;
-  color: var(--gold-bright);
-}
-
-.gift-banner-icon {
-  font-size: 24px;
-  line-height: 1;
-  margin-left: 2px;
-}
-
-.gift-banner-combo {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 22px;
-  font-weight: 700;
-  color: #fff2d0;
-  text-shadow: 0 2px 10px rgba(255, 198, 96, 0.65);
-  margin-left: 2px;
-}
-
-.gift-banner-combo.is-bump {
-  animation: comboBump 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes comboBump {
-  0% { transform: scale(1.48); }
-  100% { transform: scale(1); }
-}
-
-/* Tim bay lượn kiểu TikTok bên phải khung */
+/* Tim bay lượn bên phải khung bình luận */
 .live-hearts-layer {
   position: absolute;
-  right: 10px;
-  bottom: 104px;
-  width: 78px;
-  height: 260px;
+  right: 8px;
+  bottom: 4px;
+  width: 68px;
+  height: 200px;
   z-index: 7;
   pointer-events: none;
   overflow: hidden;
@@ -2332,8 +2081,8 @@ section[id] {
 .floating-heart {
   position: absolute;
   bottom: 0;
-  right: 18px;
-  font-size: 20px;
+  right: 14px;
+  font-size: 19px;
   line-height: 1;
   animation: floatHeartUp 2.1s ease-out forwards;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
@@ -2341,17 +2090,17 @@ section[id] {
 
 @keyframes floatHeartUp {
   0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-  14% { opacity: 1; transform: translate(var(--sway-1, -8px), -34px) scale(1.1); }
-  55% { opacity: 0.92; transform: translate(var(--sway-2, 10px), -145px) scale(1); }
-  100% { opacity: 0; transform: translate(var(--sway-3, -6px), -250px) scale(0.75); }
+  14% { opacity: 1; transform: translate(var(--sway-1, -8px), -30px) scale(1.1); }
+  55% { opacity: 0.92; transform: translate(var(--sway-2, 10px), -115px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sway-3, -6px), -195px) scale(0.75); }
 }
 
-/* Luồng bình luận chúc phúc mờ dần ở mép trên */
+/* Luồng bình luận chúc phúc gọn gàng mờ dần ở mép trên */
 .live-chat-wrap {
   position: relative;
   z-index: 6;
-  height: 220px;
-  padding: 0 58px 6px 12px;
+  height: 204px;
+  padding: 0 54px 8px 12px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -2365,7 +2114,7 @@ section[id] {
   gap: 7px;
   overflow-y: auto;
   max-height: 100%;
-  padding-top: 26px;
+  padding-top: 24px;
   scrollbar-width: none;
 }
 
@@ -2379,18 +2128,12 @@ section[id] {
   max-width: 100%;
   padding: 6px 11px;
   border-radius: 14px;
-  background: rgba(20, 2, 5, 0.66);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(235, 208, 163, 0.16);
+  background: rgba(34, 4, 9, 0.72);
+  border: 1px solid rgba(235, 208, 163, 0.18);
   font-size: 12px;
   line-height: 1.45;
   color: var(--ivory-light);
   animation: msgPopUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.live-msg.is-gift-msg {
-  background: linear-gradient(90deg, rgba(94, 15, 28, 0.84), rgba(46, 7, 13, 0.78));
-  border-color: rgba(235, 208, 163, 0.45);
 }
 
 @keyframes msgPopUp {
@@ -2414,9 +2157,7 @@ section[id] {
   margin-top: 1px;
 }
 
-.live-msg-body {
-  word-break: break-word;
-}
+.live-msg-body { word-break: break-word; }
 
 .live-msg-author {
   font-weight: 600;
@@ -2424,67 +2165,52 @@ section[id] {
   margin-right: 5px;
 }
 
-/* Thanh nhập bình luận, mở quà & thả tim */
-.live-composer {
+/* Khung nhập tên, gửi lời chúc & nút thả tim */
+.blessing-composer {
   position: relative;
   z-index: 9;
-  padding: 8px 10px 11px;
-  background: rgba(18, 1, 4, 0.86);
+  padding: 10px 10px 12px;
+  background: rgba(18, 1, 4, 0.56);
   border-top: 1px solid rgba(235, 208, 163, 0.18);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .live-name-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .live-name-input {
   flex: 1;
   min-width: 0;
-  height: 32px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid rgba(235, 208, 163, 0.26);
+  border: 1px solid rgba(235, 208, 163, 0.28);
   background: rgba(255, 245, 235, 0.08);
   color: var(--ivory-light);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   outline: none;
 }
 
-.live-name-input::placeholder { color: rgba(230, 218, 200, 0.48); }
+.live-name-input::placeholder { color: rgba(230, 218, 200, 0.5); }
 .live-name-input:focus { border-color: var(--gold-bright); }
-
-.live-qr-quick {
-  flex-shrink: 0;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(235, 208, 163, 0.48);
-  background: rgba(88, 16, 26, 0.72);
-  color: var(--gold-bright);
-  font-family: var(--font-sans);
-  font-size: 10.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
 
 .live-input-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .live-comment-input {
   flex: 1;
   min-width: 0;
   height: 40px;
-  padding: 0 13px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(235, 208, 163, 0.34);
   background: rgba(255, 245, 235, 0.1);
@@ -2498,13 +2224,12 @@ section[id] {
 .live-comment-input:focus { border-color: var(--gold-bright); }
 
 .live-send-btn,
-.live-gift-btn,
 .live-like-btn {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(235, 208, 163, 0.4);
+  border: 1px solid rgba(235, 208, 163, 0.42);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2519,135 +2244,16 @@ section[id] {
 
 .live-send-btn svg { width: 16px; height: 16px; }
 
-.live-gift-btn {
-  background: linear-gradient(135deg, #8c1a2a, #4d0c15);
-  font-size: 17px;
-  box-shadow: 0 4px 12px rgba(140, 26, 42, 0.45);
-}
-
 .live-like-btn {
   background: linear-gradient(135deg, #d63052, #8c132a);
   color: #fff;
-  font-size: 18px;
+  font-size: 19px;
   border-color: rgba(255, 190, 200, 0.55);
 }
 
 .live-send-btn:active,
-.live-gift-btn:active,
 .live-like-btn:active {
   transform: scale(0.88);
-}
-
-/* Khay chọn quà trượt lên kiểu TikTok Live */
-.gift-tray {
-  position: relative;
-  z-index: 10;
-  padding: 12px 10px 14px;
-  background: linear-gradient(180deg, rgba(36, 4, 9, 0.97) 0%, rgba(22, 2, 5, 0.99) 100%);
-  border-top: 1px solid rgba(235, 208, 163, 0.36);
-  animation: traySlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gift-tray[hidden] { display: none; }
-
-@keyframes traySlideUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.gift-tray-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 0 4px;
-}
-
-.gift-tray-title {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--gold-bright);
-}
-
-.gift-tray-close {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--ivory-light);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.gift-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.gift-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 10px 6px 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(235, 208, 163, 0.24);
-  background: rgba(74, 12, 20, 0.44);
-  color: var(--ivory-light);
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.gift-item:hover {
-  border-color: var(--gold-bright);
-  background: rgba(102, 18, 30, 0.62);
-}
-
-.gift-item:active { transform: scale(0.93); }
-
-.gift-item-grand {
-  border-color: rgba(235, 208, 163, 0.56);
-  background: linear-gradient(180deg, rgba(116, 20, 34, 0.64) 0%, rgba(62, 10, 18, 0.72) 100%);
-}
-
-.gift-emoji {
-  font-size: 26px;
-  line-height: 1.15;
-}
-
-.gift-name {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--ivory-light);
-  line-height: 1.25;
-}
-
-.gift-tag {
-  font-size: 9px;
-  color: var(--champagne);
-}
-
-.gift-tray-foot {
-  text-align: center;
-}
-
-.gift-qr-btn {
-  width: 100%;
-  min-height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(235, 208, 163, 0.55);
-  background: rgba(244, 237, 226, 0.1);
-  color: var(--gold-bright);
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 /* ==========================================================================
@@ -3071,54 +2677,6 @@ body.gate-locked .mobile-dock {
   font-size: 12px;
   font-weight: 500;
   color: var(--burgundy-ink);
-}
-
-/* Hộp mừng cưới QR */
-.qr-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.qr-tab {
-  min-height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(90, 23, 31, 0.35);
-  background: transparent;
-  color: var(--burgundy-ink);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.qr-tab.is-active {
-  background: var(--burgundy-primary);
-  border-color: var(--burgundy-primary);
-  color: var(--ivory-light);
-}
-
-.qr-code-frame {
-  width: 150px;
-  height: 150px;
-  margin: 0 auto 12px;
-  padding: 6px;
-  background: #fbf7f0;
-  border: 1.5px solid rgba(90, 23, 31, 0.45);
-  border-radius: 10px;
-}
-
-.qr-svg { width: 100%; height: 100%; display: block; }
-.qr-bank-name { font-size: 12px; color: var(--parchment-subtle); }
-.qr-owner { font-size: 14px; font-weight: 600; color: var(--parchment-ink); margin-top: 2px; }
-.qr-number {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--burgundy-ink);
-  margin: 4px 0 14px;
 }
 
 /* ==========================================================================

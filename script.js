@@ -23,7 +23,6 @@ const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-
 let openLightboxAt = () => {};
 let triggerCelebration = () => {};
 let toggleWeddingMusic = () => {};
-let openQrModal = () => {};
 
 document.addEventListener('DOMContentLoaded', () => {
   initAmbientMusic();
@@ -37,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initFilmCylinder();
   initDuoMorphing();
   initFilmstrip();
-  initQrModal();
   initLiveBlessings();
   initMapModal();
   initRsvpForm();
@@ -775,36 +773,27 @@ function initFilmstrip() {
 }
 
 /* --------------------------------------------------------------------------
-   10. CHÚC PHÚC & TẶNG QUÀ TRỰC TUYẾN (PHONG CÁCH TIKTOK LIVE)
+   10. BÌNH LUẬN CHÚC PHÚC & THẢ TIM BAY (TINH GỌN)
    -------------------------------------------------------------------------- */
 function initLiveBlessings() {
-  const STORAGE_KEY = 'wedding_live_blessings_v1';
-  const LIKES_KEY = 'wedding_live_likes_v1';
+  const STORAGE_KEY = 'wedding_live_blessings_v2';
+  const LIKES_KEY = 'wedding_live_likes_v2';
 
   const chatFeed = document.getElementById('liveChatFeed');
-  const giftBanners = document.getElementById('liveGiftBanners');
-  const vipFx = document.getElementById('liveVipFx');
   const heartsLayer = document.getElementById('liveHeartsLayer');
   const likeCountEl = document.getElementById('liveLikeCount');
   const senderInput = document.getElementById('liveSenderName');
   const commentForm = document.getElementById('liveCommentForm');
   const commentInput = document.getElementById('liveCommentInput');
   const likeBtn = document.getElementById('liveLikeBtn');
-  const toggleGiftBtn = document.getElementById('toggleGiftTrayBtn');
-  const closeGiftBtn = document.getElementById('closeGiftTrayBtn');
-  const giftTray = document.getElementById('giftTray');
-  const giftGrid = document.getElementById('giftGrid');
-  const openQrQuickBtn = document.getElementById('openQrQuickBtn');
-  const openQrFromTrayBtn = document.getElementById('openQrFromTrayBtn');
 
   if (!chatFeed) return;
 
   const DEFAULT_MESSAGES = [
-    { author: 'Lan Phương', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc, sớm đón tin vui nhé! 🥂', isGift: false },
-    { author: 'Gia đình chú Hùng', text: 'Chúc hai con luôn yêu thương, đồng hành và bình an bên nhau trọn đời ❤️', isGift: false },
-    { author: 'Đức Minh', text: 'vừa gửi tặng 🌹 Hoa Hồng Đỏ ×3 — Cô dâu chú rể đẹp đôi quá!', isGift: true },
-    { author: 'Thu Hà', text: 'Nhất định sẽ có mặt đúng giờ 17:30 để chung vui cùng hai bạn!', isGift: false },
-    { author: 'Hội bạn Đại Học', text: 'vừa gửi tặng 🥂 Tháp Champagne — Chúc mừng ngày trọng đại!', isGift: true },
+    { author: 'Lan Phương', text: 'Chúc Tuấn Nam & Chi Xuân trăm năm hạnh phúc, sớm đón tin vui nhé!' },
+    { author: 'Gia đình chú Hùng', text: 'Chúc hai con luôn yêu thương, đồng hành và bình an bên nhau trọn đời ❤️' },
+    { author: 'Đức Minh', text: 'Cô dâu chú rể đẹp đôi quá, chúc mừng ngày trọng đại!' },
+    { author: 'Thu Hà', text: 'Nhất định sẽ có mặt đúng giờ 17:30 để chung vui cùng hai bạn!' },
   ];
 
   let likeCount = 1286;
@@ -825,7 +814,7 @@ function initLiveBlessings() {
 
   const appendMessageEl = (msg) => {
     const div = document.createElement('div');
-    div.className = `live-msg${msg.isGift ? ' is-gift-msg' : ''}`;
+    div.className = 'live-msg';
     div.innerHTML = `
       <span class="live-msg-avatar">${escapeHtml(getInitials(msg.author))}</span>
       <span class="live-msg-body">
@@ -833,14 +822,12 @@ function initLiveBlessings() {
       </span>
     `;
     chatFeed.appendChild(div);
-    // Giới hạn tối đa 30 tin gần nhất để tối ưu DOM trên mobile
     while (chatFeed.children.length > 30) {
       chatFeed.removeChild(chatFeed.firstChild);
     }
     chatFeed.scrollTop = chatFeed.scrollHeight;
   };
 
-  // Tải tin mẫu + tin khách đã gửi
   let savedMessages = [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -860,7 +847,6 @@ function initLiveBlessings() {
     } catch {}
   };
 
-  // Thả tim bay lượn kiểu TikTok
   const HEART_COLORS = ['#ff4d6d', '#ff758f', '#ebd0a3', '#f5eee4', '#d63052'];
   const HEART_SHAPES = ['♥', '❤', '♥', '✦'];
 
@@ -872,13 +858,13 @@ function initLiveBlessings() {
         el.className = 'floating-heart';
         el.textContent = HEART_SHAPES[Math.floor(Math.random() * HEART_SHAPES.length)];
         el.style.color = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
-        el.style.fontSize = `${16 + Math.floor(Math.random() * 11)}px`;
-        el.style.right = `${10 + Math.floor(Math.random() * 26)}px`;
-        el.style.setProperty('--sway-1', `${(Math.random() - 0.5) * 28}px`);
-        el.style.setProperty('--sway-2', `${(Math.random() - 0.5) * 36}px`);
-        el.style.setProperty('--sway-3', `${(Math.random() - 0.5) * 28}px`);
+        el.style.fontSize = `${16 + Math.floor(Math.random() * 10)}px`;
+        el.style.right = `${8 + Math.floor(Math.random() * 24)}px`;
+        el.style.setProperty('--sway-1', `${(Math.random() - 0.5) * 24}px`);
+        el.style.setProperty('--sway-2', `${(Math.random() - 0.5) * 32}px`);
+        el.style.setProperty('--sway-3', `${(Math.random() - 0.5) * 24}px`);
         heartsLayer.appendChild(el);
-        setTimeout(() => el.remove(), 2200);
+        setTimeout(() => el.remove(), 2150);
       }, i * 90);
     }
   };
@@ -898,7 +884,6 @@ function initLiveBlessings() {
     });
   }
 
-  // Nhẹ nhàng thả 1 trái tim tự nhiên mỗi ~4 giây tạo không khí livestream ấm áp
   if (!REDUCED_MOTION) {
     setInterval(() => {
       if (!document.hidden && !document.body.classList.contains('gate-locked')) {
@@ -907,81 +892,6 @@ function initLiveBlessings() {
     }, 4200);
   }
 
-  // Quản lý Combo Banner quà tặng (nhấn liên tiếp cùng 1 món quà -> tăng ×2, ×3, ×4...)
-  const activeCombos = new Map();
-
-  const showGiftBanner = (sender, giftId, giftIcon, giftName) => {
-    if (!giftBanners) return;
-    const key = `${sender}__${giftId}`;
-    const existing = activeCombos.get(key);
-
-    if (existing) {
-      clearTimeout(existing.timer);
-      existing.count += 1;
-      existing.comboEl.textContent = `×${existing.count}`;
-      existing.comboEl.classList.remove('is-bump');
-      void existing.comboEl.offsetWidth;
-      existing.comboEl.classList.add('is-bump');
-      existing.timer = setTimeout(() => {
-        existing.el.classList.add('is-leaving');
-        setTimeout(() => existing.el.remove(), 360);
-        activeCombos.delete(key);
-      }, 3200);
-      return existing.count;
-    }
-
-    // Chỉ giữ tối đa 2 banner chồng lên nhau cho gọn trên mobile
-    while (giftBanners.children.length >= 2) {
-      giftBanners.removeChild(giftBanners.firstChild);
-    }
-
-    const banner = document.createElement('div');
-    banner.className = 'gift-banner';
-    banner.innerHTML = `
-      <span class="gift-banner-avatar">${escapeHtml(getInitials(sender))}</span>
-      <span class="gift-banner-text">
-        <span class="gift-banner-sender">${escapeHtml(sender)}</span>
-        <span class="gift-banner-action">đã tặng ${escapeHtml(giftName)}</span>
-      </span>
-      <span class="gift-banner-icon">${giftIcon}</span>
-      <span class="gift-banner-combo is-bump">×1</span>
-    `;
-    const comboEl = banner.querySelector('.gift-banner-combo');
-    giftBanners.appendChild(banner);
-
-    const record = {
-      el: banner,
-      comboEl,
-      count: 1,
-      timer: setTimeout(() => {
-        banner.classList.add('is-leaving');
-        setTimeout(() => banner.remove(), 360);
-        activeCombos.delete(key);
-      }, 3200),
-    };
-    activeCombos.set(key, record);
-    return 1;
-  };
-
-  const showVipStageEffect = (sender, giftIcon, giftName, tier) => {
-    if (!vipFx) return;
-    vipFx.innerHTML = '';
-    const card = document.createElement('div');
-    card.className = 'vip-burst-card';
-    card.innerHTML = `
-      <span class="vip-burst-emoji">${giftIcon}</span>
-      <span class="vip-burst-title">${escapeHtml(giftName)}</span>
-      <span class="vip-burst-sender">${escapeHtml(sender)} vừa gửi quà chúc phúc!</span>
-    `;
-    vipFx.appendChild(card);
-    setTimeout(() => {
-      if (card.parentNode === vipFx) card.remove();
-    }, 2450);
-
-    triggerCelebration(tier === 'grand' ? 56 : 28);
-  };
-
-  // Gửi bình luận chúc phúc
   if (commentForm && commentInput) {
     commentForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -991,147 +901,12 @@ function initLiveBlessings() {
         return;
       }
       const author = (senderInput && senderInput.value.trim()) || 'Khách quý';
-      const msg = { author, text, isGift: false };
+      const msg = { author, text };
       appendMessageEl(msg);
       persistMessage(msg);
       commentInput.value = '';
-      bumpLikes(2);
+      bumpLikes(1);
       spawnFloatingHearts(3);
-    });
-  }
-
-  // Mở / Đóng khay quà tặng
-  const setTrayOpen = (open) => {
-    if (!giftTray || !toggleGiftBtn) return;
-    giftTray.hidden = !open;
-    toggleGiftBtn.setAttribute('aria-expanded', String(open));
-  };
-
-  if (toggleGiftBtn) {
-    toggleGiftBtn.addEventListener('click', () => {
-      setTrayOpen(giftTray.hidden);
-    });
-  }
-  if (closeGiftBtn) {
-    closeGiftBtn.addEventListener('click', () => setTrayOpen(false));
-  }
-
-  // Bấm tặng quà trong khay quà
-  if (giftGrid) {
-    giftGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.gift-item');
-      if (!btn) return;
-      const giftId = btn.dataset.giftId || 'rose';
-      const giftIcon = btn.dataset.giftIcon || '🌹';
-      const giftName = btn.dataset.giftName || 'Quà chúc phúc';
-      const giftTier = btn.dataset.giftTier || 'normal';
-      const sender = (senderInput && senderInput.value.trim()) || 'Khách quý';
-
-      const combo = showGiftBanner(sender, giftId, giftIcon, giftName);
-      bumpLikes(giftTier === 'grand' ? 20 : giftTier === 'vip' ? 10 : 5);
-      spawnFloatingHearts(giftTier === 'grand' ? 8 : 5);
-
-      if (combo === 1) {
-        const msg = { author: sender, text: `vừa gửi tặng ${giftIcon} ${giftName}!`, isGift: true };
-        appendMessageEl(msg);
-        persistMessage(msg);
-      }
-
-      if (giftTier === 'vip' || giftTier === 'grand') {
-        showVipStageEffect(sender, giftIcon, giftName, giftTier);
-      }
-    });
-  }
-
-  if (openQrQuickBtn) openQrQuickBtn.addEventListener('click', () => openQrModal());
-  if (openQrFromTrayBtn) {
-    openQrFromTrayBtn.addEventListener('click', () => {
-      setTrayOpen(false);
-      openQrModal();
-    });
-  }
-}
-
-/* --------------------------------------------------------------------------
-   11. Modal Hộp Mừng Cưới QR (Chuyển đổi Chú Rể / Cô Dâu & Sao chép STK)
-   -------------------------------------------------------------------------- */
-function initQrModal() {
-  const modal = document.getElementById('qrModal');
-  const closeBtn = document.getElementById('closeQrBtn');
-  const tabs = Array.from(document.querySelectorAll('.qr-tab'));
-  const bankNameEl = document.getElementById('qrBankName');
-  const ownerEl = document.getElementById('qrOwner');
-  const numberEl = document.getElementById('qrNumber');
-  const copyBtn = document.getElementById('copyBankBtn');
-  const toastEl = document.getElementById('qrCopyToast');
-
-  if (!modal || !closeBtn) return;
-
-  const ACCOUNTS = {
-    groom: { bank: 'Vietcombank', owner: 'NGUYỄN TUẤN NAM', number: '0123 4567 8999' },
-    bride: { bank: 'Techcombank', owner: 'TRẦN CHI XUÂN', number: '1903 8866 9999' },
-  };
-
-  let activeBank = 'groom';
-
-  const renderBank = (key) => {
-    activeBank = key;
-    const acc = ACCOUNTS[key] || ACCOUNTS.groom;
-    if (bankNameEl) bankNameEl.textContent = acc.bank;
-    if (ownerEl) ownerEl.textContent = acc.owner;
-    if (numberEl) numberEl.textContent = acc.number;
-    if (toastEl) toastEl.textContent = '';
-    tabs.forEach((t) => {
-      const isActive = t.dataset.bank === key;
-      t.classList.toggle('is-active', isActive);
-      t.setAttribute('aria-selected', String(isActive));
-    });
-  };
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => renderBank(tab.dataset.bank || 'groom'));
-  });
-
-  openQrModal = () => {
-    renderBank(activeBank);
-    modal.hidden = false;
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    closeBtn.focus();
-  };
-
-  const closeModal = () => {
-    modal.hidden = true;
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  };
-
-  closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
-
-  if (copyBtn && toastEl) {
-    copyBtn.addEventListener('click', async () => {
-      const rawNum = ACCOUNTS[activeBank].number.replace(/\s+/g, '');
-      try {
-        await navigator.clipboard.writeText(rawNum);
-        toastEl.textContent = 'Đã sao chép số tài khoản!';
-      } catch {
-        const temp = document.createElement('textarea');
-        temp.value = rawNum;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        temp.remove();
-        toastEl.textContent = 'Đã sao chép số tài khoản!';
-      }
-      setTimeout(() => {
-        toastEl.textContent = '';
-      }, 2600);
     });
   }
 }

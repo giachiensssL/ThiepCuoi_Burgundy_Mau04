@@ -481,56 +481,27 @@
       </section>
 
       <!-- =========================================================
-           PHẦN 7: CHÚC PHÚC & TẶNG QUÀ TRỰC TUYẾN (PHONG CÁCH TIKTOK LIVE)
+           PHẦN 7: GỬI LỜI CHÚC PHÚC & THẢ TIM (TINH GỌN TRÊN NỀN NHUNG ĐỎ)
       ========================================================= -->
       <section class="section-live" id="chuc-phuc">
-        <h2 class="script-title dark-section-script reveal">Chúc phúc trực tuyến</h2>
+        <h2 class="script-title dark-section-script reveal">Gửi lời chúc phúc</h2>
         <p class="dark-section-copy live-intro reveal">
-          Gửi lời chúc ngọt ngào, thả tim và tặng quà trực tiếp<br />
-          cho cô dâu chú rể ngay tại đây
+          Gửi lời chúc tốt đẹp và thả tim chúc mừng<br />
+          đến Tuấn Nam &amp; Chi Xuân
         </p>
 
-        <div class="live-stage reveal" id="liveStage">
-          <!-- Ảnh nền mờ ấm áp tạo chiều sâu như khung phát trực tiếp -->
-          <div class="live-bg-layer" aria-hidden="true">
-            <img src="assets/photos/t10.webp" alt="" class="live-bg-img" loading="lazy" decoding="async" />
-            <div class="live-bg-scrim"></div>
-          </div>
+        <div class="blessing-box reveal" id="liveStage">
+          <!-- Luồng bình luận chúc phúc + tim bay gọn gàng -->
+          <div class="blessing-feed-area">
+            <div class="live-hearts-layer" id="liveHeartsLayer" aria-hidden="true"></div>
 
-          <!-- Thanh trạng thái LIVE trên cùng -->
-          <div class="live-header">
-            <div class="live-host-pill">
-              <img src="assets/photos/t1.webp" alt="Tuấn Nam &amp; Chi Xuân" class="live-host-avatar" />
-              <div class="live-host-meta">
-                <span class="live-host-name">Tuấn Nam &amp; Chi Xuân</span>
-                <span class="live-host-sub"><span class="live-dot"></span> LIVE Chúc Phúc</span>
-              </div>
-            </div>
-
-            <div class="live-stats">
-              <span class="live-stat-pill" title="Lượt thả tim chúc phúc">
-                <span class="live-heart-icon">♥</span>
-                <span id="liveLikeCount">1.286</span>
-              </span>
+            <div class="live-chat-wrap">
+              <div class="live-chat-feed" id="liveChatFeed" role="log" aria-live="polite" aria-label="Danh sách lời chúc phúc"></div>
             </div>
           </div>
 
-          <!-- Lớp hiệu ứng quà VIP bung toàn khung (khi gửi quà lớn) -->
-          <div class="live-vip-fx" id="liveVipFx" aria-hidden="true"></div>
-
-          <!-- Lớp combo banner quà tặng trượt từ trái sang (giống TikTok Live) -->
-          <div class="live-gift-banners" id="liveGiftBanners" aria-live="polite"></div>
-
-          <!-- Lớp tim bay lượn bên phải màn hình -->
-          <div class="live-hearts-layer" id="liveHeartsLayer" aria-hidden="true"></div>
-
-          <!-- Luồng bình luận chúc phúc trôi mượt từ dưới lên -->
-          <div class="live-chat-wrap">
-            <div class="live-chat-feed" id="liveChatFeed" role="log" aria-live="polite" aria-label="Danh sách lời chúc phúc"></div>
-          </div>
-
-          <!-- Thanh nhập tên, bình luận, mở khay quà & thả tim -->
-          <div class="live-composer">
+          <!-- Khung nhập lời chúc & nút thả tim -->
+          <div class="blessing-composer">
             <div class="live-name-row">
               <input
                 type="text"
@@ -540,7 +511,10 @@
                 maxlength="32"
                 aria-label="Tên người gửi lời chúc"
               />
-              <button type="button" class="live-qr-quick" id="openQrQuickBtn">Hộp mừng cưới</button>
+              <span class="live-stat-pill" title="Lượt thả tim chúc phúc">
+                <span class="live-heart-icon">♥</span>
+                <span id="liveLikeCount">1.286</span>
+              </span>
             </div>
 
             <form class="live-input-row" id="liveCommentForm">
@@ -548,7 +522,7 @@
                 type="text"
                 id="liveCommentInput"
                 class="live-comment-input"
-                placeholder="Nhập lời chúc phúc cho đôi uyên ương..."
+                placeholder="Viết lời chúc phúc..."
                 maxlength="140"
                 autocomplete="off"
                 aria-label="Nội dung lời chúc"
@@ -559,65 +533,10 @@
                   <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
-              <button type="button" class="live-gift-btn" id="toggleGiftTrayBtn" aria-expanded="false" aria-label="Mở khay tặng quà">
-                🎁
-              </button>
               <button type="button" class="live-like-btn" id="liveLikeBtn" aria-label="Thả tim chúc phúc">
                 ♥
               </button>
             </form>
-          </div>
-
-          <!-- Khay quà tặng trượt lên kiểu TikTok Live -->
-          <div class="gift-tray" id="giftTray" hidden>
-            <div class="gift-tray-head">
-              <span class="gift-tray-title">Chọn quà chúc phúc (chạm liên tiếp để tạo Combo!)</span>
-              <button type="button" class="gift-tray-close" id="closeGiftTrayBtn" aria-label="Đóng khay quà">&times;</button>
-            </div>
-
-            <div class="gift-grid" id="giftGrid">
-              <button type="button" class="gift-item" data-gift-id="rose" data-gift-icon="🌹" data-gift-name="Hoa Hồng Đỏ" data-gift-tier="normal">
-                <span class="gift-emoji">🌹</span>
-                <span class="gift-name">Hoa Hồng Đỏ</span>
-                <span class="gift-tag">Ngọt ngào</span>
-              </button>
-
-              <button type="button" class="gift-item" data-gift-id="envelope" data-gift-icon="🧧" data-gift-name="Phong Bì Song Hỷ" data-gift-tier="normal">
-                <span class="gift-emoji">🧧</span>
-                <span class="gift-name">Phong Bì Hỷ</span>
-                <span class="gift-tag">Phát lộc</span>
-              </button>
-
-              <button type="button" class="gift-item" data-gift-id="champagne" data-gift-icon="🥂" data-gift-name="Tháp Champagne" data-gift-tier="vip">
-                <span class="gift-emoji">🥂</span>
-                <span class="gift-name">Champagne</span>
-                <span class="gift-tag">Hiệu ứng VIP</span>
-              </button>
-
-              <button type="button" class="gift-item" data-gift-id="lantern" data-gift-icon="🏮" data-gift-name="Đèn Song Hỷ" data-gift-tier="vip">
-                <span class="gift-emoji">🏮</span>
-                <span class="gift-name">Đèn Song Hỷ</span>
-                <span class="gift-tag">Hiệu ứng VIP</span>
-              </button>
-
-              <button type="button" class="gift-item" data-gift-id="ring" data-gift-icon="💍" data-gift-name="Nhẫn Kim Cương" data-gift-tier="vip">
-                <span class="gift-emoji">💍</span>
-                <span class="gift-name">Nhẫn Kim Cương</span>
-                <span class="gift-tag">Hiệu ứng VIP</span>
-              </button>
-
-              <button type="button" class="gift-item gift-item-grand" data-gift-id="castle" data-gift-icon="🏰" data-gift-name="Lâu Đài Hạnh Phúc" data-gift-tier="grand">
-                <span class="gift-emoji">🏰</span>
-                <span class="gift-name">Lâu Đài Cưới</span>
-                <span class="gift-tag">Siêu VIP ✨</span>
-              </button>
-            </div>
-
-            <div class="gift-tray-foot">
-              <button type="button" class="gift-qr-btn" id="openQrFromTrayBtn">
-                Mở Hộp Mừng Cưới (QR Chuyển Khoản)
-              </button>
-            </div>
           </div>
         </div>
 
@@ -773,66 +692,6 @@
         </button>
       </div>
       <p class="copy-toast" id="copyToast" aria-live="polite"></p>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL HỘP MỪNG CƯỚI (QR CHUYỂN KHOẢN CHÚ RỂ & CÔ DÂU)
-  ========================================================================= -->
-  <div class="modal-overlay" id="qrModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
-    <div class="modal-card qr-modal-card">
-      <button type="button" class="modal-close" id="closeQrBtn" aria-label="Đóng hộp mừng cưới">&times;</button>
-      <img src="assets/wax-seal.png" alt="" class="modal-seal" aria-hidden="true" />
-      <h3 class="script-title modal-title" id="qrModalTitle">Hộp Mừng Cưới</h3>
-      <p class="modal-time">Gửi trao yêu thương tới Tuấn Nam &amp; Chi Xuân</p>
-
-      <div class="qr-tabs" role="tablist">
-        <button type="button" class="qr-tab is-active" data-bank="groom" role="tab" aria-selected="true">Mừng Chú Rể</button>
-        <button type="button" class="qr-tab" data-bank="bride" role="tab" aria-selected="false">Mừng Cô Dâu</button>
-      </div>
-
-      <div class="qr-panel" id="qrPanel">
-        <div class="qr-code-frame" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="qr-svg">
-            <rect width="120" height="120" fill="#fbf7f0" />
-            <rect x="10" y="10" width="28" height="28" rx="3" fill="none" stroke="#4e0f17" stroke-width="5" />
-            <rect x="18" y="18" width="12" height="12" fill="#4e0f17" />
-            <rect x="82" y="10" width="28" height="28" rx="3" fill="none" stroke="#4e0f17" stroke-width="5" />
-            <rect x="90" y="18" width="12" height="12" fill="#4e0f17" />
-            <rect x="10" y="82" width="28" height="28" rx="3" fill="none" stroke="#4e0f17" stroke-width="5" />
-            <rect x="18" y="90" width="12" height="12" fill="#4e0f17" />
-            <g fill="#4e0f17">
-              <rect x="46" y="10" width="8" height="8" />
-              <rect x="62" y="10" width="8" height="8" />
-              <rect x="54" y="18" width="8" height="8" />
-              <rect x="46" y="26" width="8" height="8" />
-              <rect x="68" y="26" width="8" height="8" />
-              <rect x="10" y="48" width="8" height="8" />
-              <rect x="26" y="48" width="16" height="8" />
-              <rect x="18" y="60" width="8" height="14" />
-              <rect x="34" y="64" width="8" height="10" />
-              <rect x="80" y="48" width="14" height="8" />
-              <rect x="102" y="48" width="8" height="16" />
-              <rect x="82" y="64" width="12" height="10" />
-              <rect x="48" y="84" width="10" height="10" />
-              <rect x="66" y="82" width="8" height="18" />
-              <rect x="82" y="86" width="14" height="8" />
-              <rect x="102" y="82" width="8" height="12" />
-              <rect x="48" y="102" width="14" height="8" />
-              <rect x="84" y="102" width="24" height="8" />
-            </g>
-            <circle cx="60" cy="60" r="14" fill="#4e0f17" />
-            <text x="60" y="65" text-anchor="middle" fill="#f4ede2" font-family="serif" font-size="14">囍</text>
-          </svg>
-        </div>
-
-        <p class="qr-bank-name" id="qrBankName">Vietcombank</p>
-        <p class="qr-owner" id="qrOwner">NGUYỄN TUẤN NAM</p>
-        <p class="qr-number" id="qrNumber">0123 4567 8999</p>
-
-        <button type="button" class="btn-burgundy" id="copyBankBtn">Sao chép số tài khoản</button>
-        <p class="copy-toast" id="qrCopyToast" aria-live="polite"></p>
-      </div>
     </div>
   </div>
 
